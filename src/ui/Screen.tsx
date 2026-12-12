@@ -37,6 +37,8 @@ export function Screen({
   contentStyle,
   bleedTop,
   pinnedTop,
+  pinnedBottom,
+  webBottomInset = 0,
   edges = ["top", "bottom"],
   keyboardAvoiding,
   scrollRef,
@@ -51,6 +53,8 @@ export function Screen({
   // A bar that stays put while the page scrolls under it. The phone's own
   // header goes here, so the way back and the screen's title never scroll off.
   pinnedTop?: ReactNode;
+  pinnedBottom?: ReactNode;
+  webBottomInset?: number;
   edges?: ("top" | "bottom" | "left" | "right")[];
   // The page holds fields someone types into: keep the keyboard from covering
   // the page, so the field he is in can be brought above it.
@@ -219,7 +223,7 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={edges}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background, paddingBottom: webBottomInset }} edges={edges}>
       {fixedBand}
       {pinned}
       {scroll ? (
@@ -233,9 +237,13 @@ export function Screen({
             behavior={Platform.OS === "ios" ? "padding" : "height"}
           >
             {page}
+            {pinnedBottom}
           </KeyboardAvoidingView>
         ) : (
-          page
+          <>
+            {page}
+            {pinnedBottom}
+          </>
         )
       ) : (
         <>

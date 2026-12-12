@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Modal,
   PanResponder,
   Platform,
   Pressable,
+  ScrollView,
   TextInput,
+  useWindowDimensions,
   View,
   type LayoutChangeEvent,
 } from "react-native";
@@ -83,6 +85,30 @@ function withAlpha(hex: string, alpha: number) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
+// On mobile browsers the OS keyboard can shrink the visual viewport without
+// resizing the layout viewport. Reserve just that hidden part at the bottom.
+function useWebBottomInset(enabled: boolean) {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    if (!enabled || Platform.OS !== "web" || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const measure = () => {
+      const covered = viewport.scale === 1
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0;
+      setInset(Math.round(covered));
+    };
+    measure();
+    viewport.addEventListener("resize", measure);
+    viewport.addEventListener("scroll", measure);
+    return () => {
+      viewport.removeEventListener("resize", measure);
+      viewport.removeEventListener("scroll", measure);
+    };
+  }, [enabled]);
+  return enabled ? inset : 0;
+}
+
 export function DrawView(props: DrawViewProps) {
   const { state, remaining, pickSecondsLeft } = props;
   const { t } = useLanguage();
@@ -93,6 +119,14 @@ export function DrawView(props: DrawViewProps) {
   const choosing = state.phase === "choosing";
   const ended = state.phase === "ended";
   const canDraw = state.is_drawer && state.phase === "drawing";
+  const pinGuess = !isDesktop && state.phase === "drawing" && !state.is_drawer;
+  const webBottomInset = useWebBottomInset(pinGuess);
+  const mobileComposer = pinGuess ? (
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12,
+      backgroundColor: colors.background, borderTopWidth: 1, borderColor: colors.outlineVariant }}>
+      <GuessBox {...props} />
+    </View>
+  ) : undefined;
 
   const canvas = (
     <CanvasCard {...props} pen={pen} canDraw={canDraw} onPen={setPen} />
@@ -113,7 +147,9 @@ export function DrawView(props: DrawViewProps) {
     <Screen
       scroll
       keyboardAvoiding
-      edges={["top"]}
+      pinnedBottom={mobileComposer}
+      webBottomInset={webBottomInset}
+      edges={pinGuess ? ["top", "bottom"] : ["top"]}
       contentStyle={{ maxWidth: 1280, width: "100%" }}
       pinnedTop={
         <TopBar
@@ -171,28 +207,31 @@ export function DrawView(props: DrawViewProps) {
               flex: 1,
               backgroundColor: SCRIM,
               justifyContent: "center",
-              padding: isDesktop ? spacing.lg : spacing.md,
             },
             BLUR,
           ]}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("exit")}
-            onPress={props.onRequestLeave}
-            style={{ position: "absolute", end: spacing.lg, top: spacing.section, width: 38, height: 38, alignItems: "center", justifyContent: "center", borderRadius: radius.md, backgroundColor: colors.containerLowest }}
-          >
-            <Icon name="logout" size={16} />
-          </Pressable>
-          {state.is_drawer ? (
-            <PickSheet {...props} isDesktop={isDesktop} />
-          ) : (
-            <WaitingSheet
-              name={state.drawer.name ?? t("player")}
-              isDesktop={isDesktop}
-              pickSecondsLeft={pickSecondsLeft}
-            />
-          )}
+          <View style={{ flexDirection: "row", justifyContent: "flex-end", paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("exit")}
+              onPress={props.onRequestLeave}
+              style={{ width: 38, height: 38, alignItems: "center", justifyContent: "center", borderRadius: radius.md, backgroundColor: colors.containerLowest }}
+            >
+              <Icon name="logout" size={16} />
+            </Pressable>
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
+            contentContainerStyle={{
+              flexGrow: 1, justifyContent: "center", paddingHorizontal: isDesktop ? spacing.lg : spacing.md,
+              paddingVertical: spacing.md,
+            }}>
+            {state.is_drawer ? (
+              <PickSheet {...props} isDesktop={isDesktop} />
+            ) : (
+              <WaitingSheet name={state.drawer.name ?? t("player")} isDesktop={isDesktop} pickSecondsLeft={pickSecondsLeft} />
+            )}
+          </ScrollView>
         </View>
       </Modal>
     </Screen>
@@ -433,6 +472,7 @@ function CanvasCard({
   const { t } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  const { height: viewportHeight } = useWindowDimensions();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [penWidth, setPenWidth] = useState(6);
   const [erasing, setErasing] = useState(false);
@@ -521,9 +561,11 @@ function CanvasCard({
     >
       <View
         onLayout={onLayout}
-        {...pan.panHandlers}
+        {...(canDraw ? pan.panHandlers : {})}
         style={{
           aspectRatio: isDesktop ? 760 / 460 : 520 / 340,
+          maxHeight: isDesktop ? undefined : Math.max(140, viewportHeight - 160),
+          ...(Platform.OS === "web" && canDraw ? { touchAction: "none" as const } : {}),
           width: "100%",
           backgroundColor: PAPER,
           borderWidth: 1,
@@ -833,7 +875,7 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
   const { colors } = useTheme();
   if (
     state.phase === "choosing" ||
-    (state.phase === "ended" && !state.guesses.length)
+    (!state.guesses.length && (state.phase === "ended" || !desktop))
   )
     return null;
   const guesses = state.guesses.slice(desktop ? -4 : -2);
@@ -893,7 +935,7 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
           })}
         </View>
       )}
-      {state.phase === "drawing" && !state.is_drawer && (
+      {desktop && state.phase === "drawing" && !state.is_drawer && (
         <View
           style={
             desktop
@@ -982,7 +1024,7 @@ function GuessBox(props: DrawViewProps) {
             flex: 1,
             minWidth: 0,
             fontFamily: fonts.body,
-            fontSize: 14,
+            fontSize: Platform.OS === "web" ? 16 : 14,
             textAlign: language === "ar" ? "right" : "left",
             paddingHorizontal: spacing.md,
             paddingVertical: spacing.sm,
