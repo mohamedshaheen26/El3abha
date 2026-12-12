@@ -169,6 +169,18 @@ export function HomeView({
           createDisabled={inRoom}
         />
 
+        <Card style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: "row" }}>
+            <Badge label={t("firstGameAvailable")} tone='success' />
+          </View>
+          <AppText variant='titleMd'>{t("drawGuess")}</AppText>
+          <AppText variant='bodyMd' tone='muted'>{t("drawDescLong")}</AppText>
+          <Button label={t("playDraw")} icon='brush' disabled={inRoom} onPress={() => canPlay
+            ? router.push({ pathname: "/create-room", params: { game: "draw_guess" } })
+            : onSignIn()}
+          />
+        </Card>
+
         <Section title={t("moreGamesComing")} hint={t("comingSoonInApp")}>
           <View
             style={
@@ -188,12 +200,6 @@ export function HomeView({
               title={t("trivia")}
               desc={t("triviaDescLong")}
               icon='lightbulb-outline'
-            />
-            <ComingSoonCard
-              art={ART.cardDraw}
-              title={t("drawGuess")}
-              desc={t("drawDescLong")}
-              icon='brush'
             />
           </View>
         </Section>

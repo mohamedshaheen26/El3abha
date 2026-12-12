@@ -34,6 +34,7 @@ export type FinalResultsViewProps = {
   error?: string;
   onRetry: () => void;
   onBackToRoom: () => void;
+  backLabel?: string;
   // The standings, read again on a pull.
   onRefresh?: () => void | Promise<void>;
 };
@@ -47,6 +48,7 @@ export function FinalResultsView({
   error,
   onRetry,
   onBackToRoom,
+  backLabel,
   onRefresh,
 }: FinalResultsViewProps) {
   const { t, language } = useLanguage();
@@ -79,6 +81,7 @@ export function FinalResultsView({
           : t("championShort");
 
   const podium = (hasWinner ? players.slice(0, 3) : []).map((player, index) => ({
+    rank: ranks[index] ?? index + 1,
     label: placeFor(ranks[index] ?? index + 1),
     userId: player.userId,
     name: withYouTag(player.name, player.userId === currentUserId, t("you")),
@@ -180,7 +183,8 @@ export function FinalResultsView({
             {players.map((player, index) => {
               // The row styling is the other place a winner is drawn, so it
               // follows the same rule as the podium.
-              const isWinner = hasWinner && index === 0;
+              const rank = ranks[index] ?? index + 1;
+              const isWinner = hasWinner && rank === 1;
 
               return (
                 <View
@@ -212,7 +216,7 @@ export function FinalResultsView({
                       align='center'
                       style={{ color: isWinner ? colors.onPrimary : colors.onSurfaceVariant }}
                     >
-                      {index + 1}
+                      {rank}
                     </AppText>
                   </View>
 
@@ -278,15 +282,15 @@ export function FinalResultsView({
           {isDesktop ? (
             <View style={{ gap: 2, marginBottom: spacing.xs, alignItems: "center" }}>
               <AppText variant='titleMd'>{t("matchOver")}</AppText>
-              <AppText variant='bodyMd' tone='muted'>
-                {t("matchOverHint")}
-              </AppText>
+              {!backLabel ? (
+                <AppText variant='bodyMd' tone='muted'>{t("matchOverHint")}</AppText>
+              ) : null}
             </View>
           ) : null}
 
           {/* The match is over, the room is not: the way on is back to the room,
               where the players ready up for another one. */}
-          <Button label={t("backToRoom")} icon='meeting-room' onPress={onBackToRoom} />
+          <Button label={backLabel ?? t("backToRoom")} icon={backLabel ? "person" : "meeting-room"} onPress={onBackToRoom} />
           {error ? <Button label={t("retry")} variant='ghost' onPress={onRetry} /> : null}
         </View>
         </View>

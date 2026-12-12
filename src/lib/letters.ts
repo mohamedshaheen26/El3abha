@@ -96,7 +96,7 @@ export function answerPrompt(
     return `Type ${/^[aeiou]/i.test(category) ? "an" : "a"} ${category} starting with ${letter}...`;
   }
 
-  return `اكتب اسم ${category} بحرف ${letter}...`;
+  return `اكتب ${category} بحرف ${letter}...`;
 }
 
 export function letterHeading(letter: string, language: BusLanguage) {

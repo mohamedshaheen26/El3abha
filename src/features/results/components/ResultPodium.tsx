@@ -16,6 +16,7 @@ export type PodiumEntry = {
   // The place this player actually finished in, so two players on the same
   // score carry the same label instead of one being drawn second.
   label?: string;
+  rank?: number;
   // How many answers counted for this player, for the line under the name.
   correct?: number;
 };
@@ -145,7 +146,7 @@ function PodiumCard({
             align='center'
             style={{ color: featured ? colors.onPrimary : colors.onSurface }}
           >
-            {place}
+            {entry.rank ?? place}
           </AppText>
         </View>
       </View>

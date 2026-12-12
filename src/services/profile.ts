@@ -23,6 +23,7 @@ export type RecentMatch = {
   // Both are null when the match has no stored totals.
   rank?: number | null;
   rounds?: number | null;
+  finishedSessionId?: string;
 };
 
 type AnswerRow = { round_id: string; user_id: string; score: number | null };
@@ -129,7 +130,7 @@ export async function getRecentMatches(
 
   const { data, error } = await supabase
     .from("rooms")
-    .select("id, code, game_type, status, created_at")
+    .select("id, code, game_type, status, created_at, rounds_per_match")
     .in("id", playedRoomIds)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -146,11 +147,12 @@ export async function getRecentMatches(
   const rankByRoom = new Map<string, number>();
   const roundsByRoom = new Map<string, number>();
   const lastSessionByRoom = new Map<string, string>();
+  const finishedSessionByRoom = new Map<string, string>();
 
   try {
     const { data: sessions, error: sessionsError } = await supabase
       .from("game_sessions")
-      .select("id, room_id, player_totals, started_at")
+      .select("id, room_id, player_totals, started_at, status, settings")
       .in("room_id", roomIds)
       .order("started_at", { ascending: true });
 
@@ -159,11 +161,16 @@ export async function getRecentMatches(
     (sessions ?? []).forEach((session) => {
       const totals = (session.player_totals ?? {}) as Record<string, number>;
       const score = totals[userId];
+      const roomId = String(session.room_id);
+      if (session.status === "finished" || session.settings?.match_over) {
+        finishedSessionByRoom.set(roomId, String(session.id));
+      } else {
+        finishedSessionByRoom.delete(roomId);
+      }
 
       // Later sessions overwrite earlier ones, so the row shows the last match
       // played in that room.
       if (typeof score === "number") {
-        const roomId = session.room_id as string;
         // Everyone with more points finished above this player, so the place is
         // one past them. Ties share a place, as they do in the results table.
         const ahead = Object.entries(totals).filter(
@@ -185,9 +192,10 @@ export async function getRecentMatches(
     const sessionIds = [...lastSessionByRoom.values()];
 
     if (sessionIds.length > 0) {
+      const endedRoundsByRoom = new Map<string, number>();
       const { data: rounds, error: roundsError } = await supabase
         .from("game_rounds")
-        .select("session_id")
+        .select("session_id, ended_at, votes_closed_at")
         .in("session_id", sessionIds);
 
       if (roundsError) throw roundsError;
@@ -199,8 +207,19 @@ export async function getRecentMatches(
       (rounds ?? []).forEach((round) => {
         const roomId = roomBySession.get(round.session_id as string);
 
-        if (roomId) roundsByRoom.set(roomId, (roundsByRoom.get(roomId) ?? 0) + 1);
+        if (roomId) {
+          roundsByRoom.set(roomId, (roundsByRoom.get(roomId) ?? 0) + 1);
+          if (round.ended_at && round.votes_closed_at) endedRoundsByRoom.set(roomId, (endedRoundsByRoom.get(roomId) ?? 0) + 1);
+        }
       });
+
+      for (const room of rooms) {
+        const cap = Number(room.rounds_per_match ?? 0);
+        const sid = lastSessionByRoom.get(room.id);
+        if (room.game_type === "bus_complete" && sid && cap > 0 && (endedRoundsByRoom.get(room.id) ?? 0) >= cap) {
+          finishedSessionByRoom.set(room.id, sid);
+        }
+      }
     }
   } catch (err) {
     console.warn("Could not read the match totals:", err);
@@ -215,5 +234,6 @@ export async function getRecentMatches(
     score: scoreByRoom.get(room.id as string) ?? null,
     rank: rankByRoom.get(room.id as string) ?? null,
     rounds: roundsByRoom.get(room.id as string) ?? null,
+    finishedSessionId: finishedSessionByRoom.get(room.id as string),
   }));
 }

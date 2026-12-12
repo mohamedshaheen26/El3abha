@@ -13,5 +13,5 @@ export const DRAW_CATEGORIES = [
 export const DEFAULT_DRAW_CATEGORY_IDS = DRAW_CATEGORIES.map(({ id }) => id);
 
 export function drawCategoryLabel(id: string | null, language: BusLanguage): string {
-  return DRAW_CATEGORIES.find((category) => category.id === id)?.[language] ?? id ?? "";
+  return DRAW_CATEGORIES.find((category) => category.id === id)?.[language] ?? (language === "ar" ? "الفئة" : "Category");
 }

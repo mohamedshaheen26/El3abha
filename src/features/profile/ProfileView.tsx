@@ -100,7 +100,7 @@ export function ProfileView({
       parts.push(t("placeLabel", { place: ordinals[match.rank - 1] ?? String(match.rank) }));
     }
 
-    if (typeof match.rounds === "number" && match.rounds > 0) {
+    if (match.gameType !== "draw_guess" && typeof match.rounds === "number" && match.rounds > 0) {
       parts.push(`${match.rounds} ${roundsWord(match.rounds, language)}`);
     }
 

@@ -47,7 +47,8 @@ const translations = {
     busPlayersLine: "2 – 8 لاعبين • كلمات سريعة",
     letterChallengeShort: "أطول سلسلة كلمات",
     triviaShort: "أسئلة ثقافية وسرعة بديهة",
-    drawShort: "رسم وتخمين في 45 ثانية",
+    playDraw: "ابدأ غرفة ارسم وخمّن",
+    drawShort: "رسم وتخمين مع أصحابك",
     roomCodeTaken: "الكود ده مستخدم، جرّب كود تاني",
     joinRoom: "الانضمام لغرفة",
     joinRoomSub: "ادخل بكود الغرفة",
@@ -132,7 +133,7 @@ const translations = {
     enterRoomCode: "اكتب كود الغرفة اللي صاحبك بعتهولك",
     invalidRoomCode: "الكود لازم يكون 6 حروف أو أرقام",
     roomNotFound: "مفيش غرفة بالكود ده، راجع الكود وجرب تاني",
-    roomNotAccepting: "الغرفة بدأت خلاص، مش بتقبل لاعبين جداد",
+    roomNotAccepting: "الغرفة مش متاحة للانضمام دلوقتي. ممكن تكون بدأت أو اتقفلت.",
     roomFull: "الغرفة كاملة",
 
     // Home
@@ -140,7 +141,7 @@ const translations = {
     join: "انضم بكود",
     joinShort: "انضم",
     joining: "بندخل...",
-    firstGameAvailable: "أول لعبة متاحة الآن",
+    firstGameAvailable: "متاحة الآن",
     playersOnline: "2 – 8 لاعبين أونلاين",
     busHeroDesc:
       "لعبة الورقة والقلم اللي كلنا بنحبها، دلوقتي أونلاين مع أصحابك! اختاروا الحرف، املوا الخانات بأسرع وقت: ولد، بنت، حيوان، نبات، جماد، بلد، واضغطوا «أتوبيس كومبليت!» قبل أي حد.",
@@ -152,7 +153,7 @@ const translations = {
     letterChallengeDesc:
       "كوّن أطول سلسلة كلمات تبدأ بآخر حرف من كلمة صاحبك قبل انتهاء الوقت.",
     triviaDescLong: "منافسة أسئلة ثقافية وسرعة بديهة في جولات سريعة مع الشلة.",
-    drawDescLong: "ارسم الكلمة السرية بأسلوبك وخلي أصحابك يخمنوها في 45 ثانية.",
+    drawDescLong: "ارسم الكلمة السرية بأسلوبك وخلي أصحابك يخمنوها قبل ما الوقت يخلص.",
     drawTarget: "الهدف",
     drawRaceTarget: "أول واحد يوصل {target}",
     drawBrushSize: "سُمك الفرشاة {width}",
@@ -318,6 +319,7 @@ const translations = {
     // Results
     roundResults: "نتائج الجولة",
     // The vote on the words the dictionary does not know
+    answerCategory: "الفئة",
     voteTitle: "تصويت اللاعبين",
     voteLetter: "حرف {letter}",
     voteIntro: "الكلمات دي مش في القاموس بتاعنا، قولوا لو هي كلمة صح ولا لأ.",
@@ -442,7 +444,8 @@ const translations = {
     busPlayersLine: "2 – 8 players • quick words",
     letterChallengeShort: "The longest word chain",
     triviaShort: "Trivia and quick thinking",
-    drawShort: "Draw and guess in 45 seconds",
+    playDraw: "Start a Draw & Guess room",
+    drawShort: "Draw and guess with friends",
     roomCodeTaken: "That code is taken, try another one",
     joinRoom: "Join a room",
     joinRoomSub: "Enter a room code",
@@ -526,14 +529,14 @@ const translations = {
     enterRoomCode: "Enter the room code your friend sent you",
     invalidRoomCode: "The code must be 6 letters or numbers",
     roomNotFound: "No room with that code. Check it and try again",
-    roomNotAccepting: "This room already started and is not accepting players",
+    roomNotAccepting: "You can’t join this room right now. It may have started or closed.",
     roomFull: "This room is full",
 
     roomCode: "Room code",
     join: "Join with code",
     joinShort: "Join",
     joining: "Joining...",
-    firstGameAvailable: "First game available now",
+    firstGameAvailable: "Available now",
     playersOnline: "2 – 8 players online",
     busHeroDesc:
       "The pen-and-paper game everyone loves, now online with your friends. Pick the letter, fill the boxes fast: name, animal, plant, object, country, and hit \"Bus Complete!\" before anyone else.",
@@ -545,7 +548,7 @@ const translations = {
     letterChallengeDesc:
       "Build the longest word chain that starts with the last letter of your friend's word, before time runs out.",
     triviaDescLong: "Fast trivia rounds with the crew.",
-    drawDescLong: "Draw the secret word your way and let friends guess in 45 seconds.",
+    drawDescLong: "Draw the secret word your way and let friends guess before time runs out.",
     drawTarget: "Target",
     drawRaceTarget: "First to {target}",
     drawBrushSize: "Brush width {width}",
@@ -707,6 +710,7 @@ const translations = {
 
     roundResults: "Round results",
     // The vote on the words the dictionary does not know
+    answerCategory: "Category",
     voteTitle: "Players' vote",
     voteLetter: "Letter {letter}",
     voteIntro: "These words are not in our dictionary. Is each one a real word?",

@@ -5,7 +5,7 @@ import {
   categoriesFromPayload,
   roomCategories,
 } from "@/lib/categories";
-import { pickUnusedLetter } from "@/lib/letters";
+import { pickUnusedLetter, roundLanguage } from "@/lib/letters";
 import { avatarKeysFor } from "@/lib/playerAvatars";
 import { isRoundEndMode } from "@/lib/roundEndMode";
 import { supabase } from "@/lib/supabase";
@@ -155,9 +155,9 @@ export async function getBusRoundCategories(
 
   if (error) throw error;
 
-  const payload = data?.payload as { categories?: unknown } | null;
+  const payload = data?.payload as { categories?: unknown; letter?: string } | null;
 
-  return categoriesFromPayload(payload?.categories);
+  return categoriesFromPayload(payload?.categories, roundLanguage(payload?.letter ?? ""));
 }
 
 export async function startBusRound(

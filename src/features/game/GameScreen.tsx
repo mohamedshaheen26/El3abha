@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { View } from "react-native";
 
 import { categoriesFromPayload } from "@/lib/categories";
+import { roundLanguage } from "@/lib/letters";
 import { useLeaveGuard } from "@/lib/useLeaveGuard";
 import { leaveRoom } from "@/services/busComplete";
 import { useRoomClosed } from "@/lib/useRoomClosed";
@@ -161,7 +162,7 @@ export function GameScreen() {
     );
   }
 
-  const categories = categoriesFromPayload(round.payload?.categories);
+  const categories = categoriesFromPayload(round.payload?.categories, roundLanguage(round.payload?.letter ?? ""));
   const filled = categories.filter(
     (category) => (answers[category.id] ?? "").trim().length > 0,
   ).length;
