@@ -319,6 +319,7 @@ const translations = {
     // Results
     roundResults: "نتائج الجولة",
     // The vote on the words the dictionary does not know
+    answerCategory: "الفئة",
     voteTitle: "تصويت اللاعبين",
     voteLetter: "حرف {letter}",
     voteIntro: "الكلمات دي مش في القاموس بتاعنا، قولوا لو هي كلمة صح ولا لأ.",
@@ -709,6 +710,7 @@ const translations = {
 
     roundResults: "Round results",
     // The vote on the words the dictionary does not know
+    answerCategory: "Category",
     voteTitle: "Players' vote",
     voteLetter: "Letter {letter}",
     voteIntro: "These words are not in our dictionary. Is each one a real word?",

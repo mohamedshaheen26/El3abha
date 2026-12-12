@@ -132,8 +132,8 @@ export function roomCategories(
  * carries the label, so a custom category still reads correctly in an old round
  * after the room's list changed.
  */
-export function categoriesFromPayload(value: unknown): RoomCategory[] {
-  if (!Array.isArray(value)) return builtInCategories();
+export function categoriesFromPayload(value: unknown, language: BusLanguage = "ar"): RoomCategory[] {
+  if (!Array.isArray(value)) return builtInCategories(language);
 
   const picked: RoomCategory[] = [];
 
@@ -151,10 +151,20 @@ export function categoriesFromPayload(value: unknown): RoomCategory[] {
     if (!CATEGORY_ID.test(cleanId) || cleanLabel.length === 0) return;
     if (picked.some((category) => category.id === cleanId)) return;
 
-    picked.push({ id: cleanId, label: cleanLabel });
+    const displayLabel = categoryDisplayLabel(cleanId, language, cleanLabel);
+    if (displayLabel) picked.push({ id: cleanId, label: displayLabel });
   });
 
-  return picked.length > 0 ? sortByCategoryOrder(picked) : builtInCategories();
+  return picked.length > 0 ? sortByCategoryOrder(picked) : builtInCategories(language);
+}
+
+// Keep the host's label for a custom category, but never expose a raw id if
+// the round payload has not loaded or a legacy row is missing its label.
+export function categoryDisplayLabel(id: string, language: BusLanguage, customLabel?: string): string | undefined {
+  const builtin = BUS_CATEGORIES.find((category) => category.id === id);
+  if (builtin) return builtInLabel(builtin, language);
+  const label = customLabel?.trim();
+  return label && label !== id ? label : undefined;
 }
 
 export function builtInCategories(language: BusLanguage = "ar"): RoomCategory[] {

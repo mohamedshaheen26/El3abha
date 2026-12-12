@@ -1,5 +1,6 @@
 import { View } from "react-native";
 
+import { categoryDisplayLabel } from "@/lib/categories";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { spacing } from "@/theme";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -44,11 +45,11 @@ export function VoteView({
   onBackToRoom,
   onRefresh,
 }: VoteViewProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { colors } = useTheme();
 
   const labelFor = (categoryId: string) =>
-    categories.find((category) => category.id === categoryId)?.label ?? categoryId;
+    categoryDisplayLabel(categoryId, language, categories.find((category) => category.id === categoryId)?.label) ?? t("answerCategory");
 
   const waiting = status.pendingPlayers;
 

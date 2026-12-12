@@ -1,3 +1,4 @@
+import { categoryDisplayLabel } from "@/lib/categories";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -46,7 +47,7 @@ export function ResultsView({
   onFinalResults,
   onRefresh,
 }: ResultsViewProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
 
@@ -184,7 +185,7 @@ export function ResultsView({
                   }}
                 >
                   <AppText variant='labelMd' numberOfLines={1} style={{ flex: 1 }}>
-                    {category.label}: {value || t("notWritten")}
+                    {categoryDisplayLabel(category.id, language, category.label) ?? t("answerCategory")}: {value || t("notWritten")}
                   </AppText>
 
                   <PointsChip points={points} />
