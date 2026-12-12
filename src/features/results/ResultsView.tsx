@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
-import { computeRanks, rankLabel, roundHasWinner } from "@/lib/results";
+import { computeRanks, roundHasWinner } from "@/lib/results";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { radius, spacing } from "@/theme";
 import { useIsDesktop } from "@/theme/breakpoints";
@@ -63,6 +63,7 @@ export function ResultsView({
 
   const podium = hasWinner
     ? results.slice(0, 3).map((player, index) => ({
+        rank: ranks[index] ?? index + 1,
         label: placeFor(ranks[index] ?? index + 1),
         userId: player.userId,
         name: withYouTag(player.displayName, player.userId === currentUserId, t("you")),

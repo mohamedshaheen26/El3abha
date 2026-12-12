@@ -18,11 +18,11 @@ import { setRoomDrawRoundSeconds, setRoomDrawWinTarget } from "@/services/drawGu
 import type { RoomCategory } from "@/types/bus";
 import type { GameType, RoundEndMode } from "@/types/room";
 
-export function useCreateRoom() {
+export function useCreateRoom(initialGame: GameType = "bus_complete") {
   const { t } = useLanguage();
   const { displayName } = useAuth();
 
-  const [selected, setSelected] = useState<GameType>("bus_complete");
+  const [selected, setSelected] = useState<GameType>(initialGame);
   // The design names a new room after its host and hands out a code the host can
   // keep, retype or regenerate before the room exists.
   const [roomName, setRoomName] = useState(() =>

@@ -1,5 +1,5 @@
 import { gameNameKey } from "@/lib/gameName";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Pressable, TextInput, View } from "react-native";
 
@@ -27,6 +27,7 @@ import { useCreateRoom } from "./useCreateRoom";
 // The create-room screen from the design: pick the game, name the room, keep or
 // regenerate its code, then open it. The round rules live in the room itself.
 export function CreateRoomScreen() {
+  const { game } = useLocalSearchParams<{ game?: string }>();
   const { t, language } = useLanguage();
   const { colors, isDark } = useTheme();
   const isDesktop = useIsDesktop();
@@ -43,7 +44,7 @@ export function CreateRoomScreen() {
     selected,
     setSelected,
     handleCreateRoom,
-  } = useCreateRoom();
+  } = useCreateRoom(game === "draw_guess" ? "draw_guess" : "bus_complete");
 
   const [note, setNote] = useState(false);
 

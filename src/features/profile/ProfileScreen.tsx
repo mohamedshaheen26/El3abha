@@ -160,9 +160,13 @@ export function ProfileScreen() {
             }
           : undefined
       }
-      // A past match has no page of its own yet; the room it happened in is the
-      // closest real destination.
-      onOpenMatch={(match) => router.push({ pathname: "/room/[id]", params: { id: match.id } })}
+      onOpenMatch={(match) => {
+        if (match.finishedSessionId) {
+          router.push({ pathname: "/final-results/[id]", params: { id: match.finishedSessionId, from: "profile" } });
+        } else {
+          router.push({ pathname: "/room/[id]", params: { id: match.id } });
+        }
+      }}
     />
   );
 }

@@ -51,6 +51,18 @@ export function GamesScreen() {
           </View>
         </Card>
 
+        <Card style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: "row" }}>
+            <Badge label={t("firstGameAvailable")} tone='success' />
+          </View>
+          <AppText variant='titleMd'>{t("drawGuess")}</AppText>
+          <AppText variant='bodyMd' tone='muted'>{t("drawDescLong")}</AppText>
+          <Button label={t("playDraw")} icon='brush' onPress={() => user
+            ? router.push({ pathname: "/create-room", params: { game: "draw_guess" } })
+            : router.push("/(auth)/login")}
+          />
+        </Card>
+
         <Section title={t("moreGamesComing")}>
           <ComingRow
             art={ART.cardLetters}
@@ -59,7 +71,6 @@ export function GamesScreen() {
             icon='text-fields'
           />
           <ComingRow art={ART.cardTrivia} title={t("trivia")} desc={t("triviaDescLong")} icon='lightbulb-outline' />
-          <ComingRow art={ART.cardDraw} title={t("drawGuess")} desc={t("drawDescLong")} icon='brush' />
         </Section>
       </View>
     </Screen>

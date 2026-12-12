@@ -21,7 +21,7 @@ import { ScreenHeader } from "@/ui/ScreenHeader";
 import { FinalResultsView } from "./FinalResultsView";
 
 export function FinalResultsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const { user } = useAuth();
   const { t } = useLanguage();
 
@@ -58,9 +58,15 @@ export function FinalResultsScreen() {
     void load();
   }, [load]);
 
-  useRoomClosed(roomId, "final-results");
+  const fromProfile = from === "profile";
+  useRoomClosed(fromProfile ? null : roomId, "final-results");
 
   const goRoom = () => {
+    if (fromProfile) {
+      if (router.canGoBack()) router.back();
+      else router.replace("/profile");
+      return;
+    }
     if (roomId) {
       router.replace({ pathname: "/room/[id]", params: { id: roomId } });
       return;
@@ -99,6 +105,7 @@ export function FinalResultsScreen() {
       onRetry={() => void load()}
       onRefresh={load}
       onBackToRoom={goRoom}
+      backLabel={fromProfile ? t("profile") : undefined}
     />
   );
 }
