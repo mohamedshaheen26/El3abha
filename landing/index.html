@@ -428,7 +428,8 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 12px;
   padding-block: 18px;
   font-size: 12px;
@@ -438,9 +439,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 }
 .footer-brand { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; }
 .footer-brand .icon { font-size: 18px; color: var(--accent); }
-.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.footer-links a:hover { color: var(--accent); }
-.footer-links a.hide-mobile { display: none; }
 
 /* ---------- desktop ---------- */
 @media (min-width: 900px) {
@@ -543,8 +541,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   .footer-inner { padding-block: 24px; font-size: 12px; }
   .footer-brand { font-size: 16px; }
   .footer-brand .icon { font-size: 20px; }
-  .footer-links { gap: 20px; }
-  .footer-links a.hide-mobile { display: inline; }
 }
 </style>
 </head>
@@ -798,11 +794,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
       <svg class="icon icon-fill" aria-hidden="true"><use href="#i-gamepad-fill"/></svg>
       <span data-en="El3abha!">العبها! (El3abha)</span>
     </span>
-    <nav class="footer-links" aria-label="روابط الفوتر" data-en-aria="Footer links">
-      <a href="#games" data-en="Available games">الألعاب المتاحة</a>
-      <a href="#download" class="hide-mobile" data-en="How to download">ازاي تنزلها</a>
-      <a href="#faq" class="hide-mobile" data-en="FAQ">أسئلة شائعة</a>
-    </nav>
   </div>
 </footer>
 
