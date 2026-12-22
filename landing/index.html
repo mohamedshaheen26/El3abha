@@ -15,8 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 // Runs before the first paint: the saved theme and language are applied with no
-// flash of the wrong colours, and a visitor who already has a session goes
-// straight into the app instead of seeing the landing page again.
+// flash of the wrong colours, and a visitor who already has a session gets the
+// play button in the hero instead of the download one.
 (function () {
   var root = document.documentElement;
   var theme = null;
@@ -30,7 +30,9 @@
   root.dir = lang === "ar" ? "rtl" : "ltr";
   root.setAttribute("data-lang", lang);
 
-  // A session in localStorage means he is already inside: the app is at /play.
+  // A saved session only changes the hero: the page is the same for everyone,
+  // and a player who is already inside gets "play now" where a visitor gets the
+  // download button. The landing page is never taken away from anyone.
   try {
     var now = Math.floor(Date.now() / 1000);
     for (var i = 0; i < localStorage.length; i++) {
@@ -38,8 +40,8 @@
       if (!key || key.indexOf("sb-") !== 0 || key.slice(-11) !== "-auth-token") continue;
       var session = JSON.parse(localStorage.getItem(key) || "null");
       if (session && session.access_token && (!session.expires_at || session.expires_at - 60 > now)) {
-        location.replace("/play");
-        return;
+        root.setAttribute("data-signed-in", "1");
+        break;
       }
     }
   } catch (e) {}
@@ -203,6 +205,11 @@ html.dark .i-moon { display: none; }
 .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--dash-line); box-shadow: var(--shadow-sm); }
 .btn-ghost:hover { background: var(--tint); }
 .btn-block { width: 100%; }
+/* A player who is already inside gets the play button where a visitor gets the
+   download one, and the download link moves to the second button. */
+.signed-in-only { display: none; }
+html[data-signed-in="1"] .signed-in-only { display: inline-flex; }
+html[data-signed-in="1"] .signed-out-only { display: none; }
 
 /* ---------- hero ---------- */
 .hero {
@@ -605,13 +612,21 @@ html.dark .chip-teal { background: rgba(15, 118, 110, 0.3); color: #14B8A6; }
     </div>
 
     <div class="hero-actions">
-      <a class="btn btn-primary btn-block" href="#download">
+      <a class="btn btn-primary btn-block signed-out-only" href="https://github.com/mohamedshaheen26/El3abha/releases/download/apk-latest/el3abha.apk">
         <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
         <span data-en="Download the app now">حمّل التطبيق دلوقتي</span>
       </a>
-      <a class="btn btn-ghost btn-block" href="/play">
+      <a class="btn btn-primary btn-block signed-in-only" href="/play">
+        <svg class="icon icon-fill" aria-hidden="true"><use href="#i-play"/></svg>
+        <span data-en="Play now">العب دلوقتي</span>
+      </a>
+      <a class="btn btn-ghost btn-block signed-out-only" href="/play">
         <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
         <span data-en="Play in the browser">العب من المتصفح</span>
+      </a>
+      <a class="btn btn-ghost btn-block signed-in-only" href="#download">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span data-en="Download the app">حمّل التطبيق</span>
       </a>
     </div>
   </section>
