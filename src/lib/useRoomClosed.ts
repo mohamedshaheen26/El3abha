@@ -23,7 +23,7 @@ export function useRoomClosed(roomId: string | null | undefined, channelKey: str
           if (!closed) return;
 
           setFlashMessage(t("roomClosedByHost"));
-          router.replace("/(tabs)");
+          router.replace("/play");
         },
       ),
     );

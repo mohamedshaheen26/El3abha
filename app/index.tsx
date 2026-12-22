@@ -13,5 +13,5 @@ export default function Index() {
       <ActivityIndicator size="large" color={colors.primary} />
     </View>;
   }
-  return <Redirect href="/(tabs)" />;
+  return <Redirect href="/play" />;
 }

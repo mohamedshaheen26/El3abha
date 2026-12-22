@@ -99,9 +99,9 @@ export function HomeScreen() {
         onSignIn={() => router.push("/(auth)/login")}
         onToggleLanguage={toggleLanguage}
         onToggleTheme={toggleScheme}
-        onOpenProfile={() => router.push("/profile")}
+        onOpenProfile={() => router.push("/play/profile")}
         onSignOut={() => {
-          void signOut().then(() => router.replace("/(tabs)"));
+          void signOut().then(() => router.replace("/play"));
         }}
         currentRoom={room}
         onRefreshRoom={reload}

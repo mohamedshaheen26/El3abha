@@ -81,7 +81,7 @@ export function ChangePasswordScreen() {
 
       // The card is done with: the player lands on the home page signed in with
       // the new password, instead of reading a note on the form.
-      router.replace("/(tabs)");
+      router.replace("/play");
     } catch (e) {
       setError(
         e && typeof e === "object" && "message" in e
@@ -100,7 +100,7 @@ export function ChangePasswordScreen() {
       subtitle={t("changePasswordSubtitle")}
       footerText=''
       footerAction={t("backToAccount")}
-      onFooterAction={() => router.replace("/profile")}
+      onFooterAction={() => router.replace("/play/profile")}
     >
       {loading || !checked ? (
         <View style={{ alignItems: "center", paddingVertical: spacing.lg }}>

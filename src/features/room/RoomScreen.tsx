@@ -403,7 +403,7 @@ export function RoomScreen() {
     if (copied) setTimeout(() => setLinkCopied(false), 2000);
   }, [room, t]);
 
-  const goHome = useCallback(() => router.replace("/"), []);
+  const goHome = useCallback(() => router.replace("/play"), []);
 
   // The host can close the room while a player is still sitting here. The room
   // row carries closed_at, so the next refresh sends them home with a note.
@@ -411,7 +411,7 @@ export function RoomScreen() {
     if (!room?.closed_at) return;
 
     setFlashMessage(t("roomClosedByHost"));
-    router.replace("/(tabs)");
+    router.replace("/play");
   }, [room?.closed_at, t]);
 
   // Anything that would take him out of the room asks first; only the dialog's

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="الأسئلة الشائعة — العبها!" data-title-en="FAQ — El3abha!">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأسئلة الشائعة — العبها!</title>
+<meta name="description" content="كل اللي محتاج تعرفه عن العبها!: الغرف، عدد اللاعبين، الحساب، وتثبيت التطبيق على أندرويد.">
+<meta name="theme-color" content="#0F1115">
+<meta property="og:title" content="الأسئلة الشائعة — العبها!">
+<meta property="og:description" content="كل اللي محتاج تعرفه عن العبها!: الغرف، عدد اللاعبين، الحساب، وتثبيت التطبيق على أندرويد.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+// Runs before the first paint: the saved theme and language are applied with no
+// flash of the wrong colours, and a player who already has a session gets the
+// play button in the hero instead of the download one.
+(function () {
+  var root = document.documentElement;
+  var theme = null;
+  try { theme = localStorage.getItem("theme"); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = "dark";
+  root.className = theme === "dark" ? "dark" : "";
+  var lang = null;
+  try { lang = localStorage.getItem("language"); } catch (e) {}
+  if (lang !== "ar" && lang !== "en") lang = "ar";
+  root.lang = lang;
+  root.dir = lang === "ar" ? "rtl" : "ltr";
+  root.setAttribute("data-lang", lang);
+
+  // A saved session only changes the hero: the page is the same for everyone,
+  // and a player who is already inside gets "play now" where a visitor gets the
+  // download button. The landing pages are never taken away from anyone.
+  try {
+    var now = Math.floor(Date.now() / 1000);
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (!key || key.indexOf("sb-") !== 0 || key.slice(-11) !== "-auth-token") continue;
+      var session = JSON.parse(localStorage.getItem(key) || "null");
+      if (session && session.access_token && (!session.expires_at || session.expires_at - 60 > now)) {
+        root.setAttribute("data-signed-in", "1");
+        break;
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="العبها!">
+      <span class="brand-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
+      <span class="brand-text">
+        <span class="brand-name" data-en="El3abha!">العبها!</span>
+        <span class="brand-tag" data-en="Games online with your friends &bull; El3abha">ألعاب أونلاين مع أصحابك &bull; El3abha</span>
+      </span>
+    </a>
+    <nav class="nav-desktop" aria-label="التنقل الرئيسي" data-en-aria="Main navigation"><a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-home"/></svg><span data-en="Home">الرئيسية</span></a><a href="/games"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grid"/></svg><span data-en="Games">الألعاب</span></a><a href="/download"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg><span data-en="Download">التحميل</span></a><a href="/faq" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-help"/></svg><span data-en="FAQ">الأسئلة الشائعة</span></a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع الليلي" data-en-aria="Switch between light and dark">
+        <svg class="icon icon-fill i-dark-mode" aria-hidden="true"><use href="/icons.svg#i-dark-mode"/></svg>
+        <svg class="icon icon-fill i-light-mode" aria-hidden="true"><use href="/icons.svg#i-light-mode"/></svg>
+      </button>
+      <button class="lang-btn" id="lang-toggle" type="button" aria-label="تغيير اللغة إلى الإنجليزية">EN</button>
+      <a class="signin-pill only-desktop" href="/login" aria-label="تسجيل الدخول" data-en-aria="Sign in">
+        <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-person-fill"/></svg>
+        <span data-en="Sign in">تسجيل الدخول</span>
+      </a>
+      <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="القائمة" data-en-aria="Menu">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="التنقل الرئيسي" data-en-aria="Main navigation"><a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-home"/></svg><span data-en="Home">الرئيسية</span></a><a href="/games"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grid"/></svg><span data-en="Games">الألعاب</span></a><a href="/download"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg><span data-en="Download">التحميل</span></a><a href="/faq" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-help"/></svg><span data-en="FAQ">الأسئلة الشائعة</span></a>
+    <span class="menu-divider" role="presentation"></span>
+    <a class="signin-pill" href="/login" aria-label="تسجيل الدخول" data-en-aria="Sign in">
+      <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-person-fill"/></svg>
+      <span data-en="Sign in">تسجيل الدخول</span>
+    </a>
+  </nav>
+</header>
+<main>
+<section class="page-head wrap" aria-labelledby="page-title">
+  <h1 id="page-title" data-en="Frequently asked questions">الأسئلة الشائعة</h1>
+  <p data-en="Everything you need to know before your first round with your friends.">كل اللي محتاج تعرفه قبل ما تبدأ أول جولة مع أصحابك.</p>
+</section>
+
+<section class="section wrap">
+  <div class="faq-acc">
+    <details class="faq-item" open>
+      <summary>
+        <span data-en="1. What is El3abha!?">١. إيه هي منصة العبها!؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="El3abha! is an Arabic online party-games platform that brings you and your friends together in private rooms to play Autobees Complete and Draw &amp; Guess from your phone or the browser.">العبها! منصة ألعاب جماعية عربية أونلاين بتجمعك مع أصحابك في غرف خاصة تلعبوا فيها أتوبيس كومبليت وارسم وخمّن من الموبايل أو المتصفح.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="2. Is the game free?">٢. هل اللعبة ببلاش؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="Yes. Every game and every room is completely free, with no subscriptions and no hidden costs.">أيوه، كل الألعاب وإنشاء الغرف مجاني بالكامل من غير اشتراكات أو مصاريف مخفية.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="3. How do I make a room?">٣. إزاي أعمل غرفة؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="Open the app or the browser, pick the game you want, and tap create room. You get a room code to send to your friends.">افتح التطبيق أو المتصفح، اختار اللعبة اللي عاوزها، واضغط إنشاء غرفة. هيطلعلك كود غرفة تبعته لأصحابك.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="4. How do my friends join the room?">٤. أصحابي بيدخلوا الغرفة إزاي؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="Send them the room code or the link, and they type it into the join field and come straight in with you.">ابعتلهم كود الغرفة أو الرابط، وهما يكتبوه في خانة انضمام لغرفة ويدخلوا معاك على طول.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="5. How many players can play in one room?">٥. كام لاعب يقدر يلعب في الغرفة الواحدة؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="From 2 up to 8 players in the same room.">تقدروا تلعبوا من ٢ لحد ٨ لاعبين في نفس الغرفة.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="6. Do I need an account to play?">٦. لازم أعمل حساب عشان ألعب؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="No. You can come in and play right away as a guest with a nickname, or sign up if you want to keep your stats.">لأ، تقدر تدخل وتلعب فوراً كضيف باسم مستعار، أو تسجل حساب لو حابب تحفظ إحصائياتك.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="7. How do I install the app on Android?">٧. إزاي أثبّت التطبيق على أندرويد؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="Go to the download page, download the APK, open it, and allow installing from the browser if the phone asks you to.">ادخل على صفحة التحميل، نزّل ملف الـ APK، افتحه، واسمح بالتثبيت من المتصفح لو الجهاز طلب منك.</p></div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        <span data-en="8. Can we play from the browser without installing?">٨. ينفع نلعب من المتصفح على طول؟</span>
+        <svg class="icon chev" aria-hidden="true"><use href="/icons.svg#i-chevron"/></svg>
+      </summary>
+      <div class="faq-panel"><p class="faq-body" data-en="Of course. El3abha! runs fully in any browser on a phone or a computer, and your friends on iPhone can play with you without downloading anything.">أيوه طبعاً! العبها! شغالة بالكامل من أي متصفح على الموبايل أو الكمبيوتر، وكمان أصحابك اللي معاهم آيفون يقدروا يلعبوا معاك من غير تحميل.</p></div>
+    </details>
+  </div>
+</section>
+
+<section class="section wrap faq-cta">
+  <div class="cta-band">
+    <h2 data-en="Ready for your first round?">جاهز تبدأ أول جولة؟</h2>
+    <p data-en="Download the Android app or play straight from the browser with your friends.">نزّل تطبيق الأندرويد أو العب مباشرة من المتصفح مع أصحابك.</p>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="https://github.com/mohamedshaheen26/El3abha/releases/download/apk-latest/el3abha.apk">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg>
+        <span data-en="Download the app">حمّل التطبيق</span>
+      </a>
+      <a class="btn btn-ghost" href="/play">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-globe"/></svg>
+        <span data-en="Play in the browser">العب من المتصفح</span>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="footer-wrap">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a class="footer-brand-link" href="/" aria-label="العبها!">
+          <span class="footer-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
+          <span class="footer-name" data-en="El3abha! (العبها)">العبها! (El3abha)</span>
+        </a>
+        <p class="footer-desc" data-en="Free Arabic online party games. Create a room in seconds and play with friends from mobile or browser.">منصة ألعاب جماعية عربية أونلاين. اعمل غرفة في ثواني والعب مع أصحابك من الموبايل أو المتصفح.</p>
+      </div>
+      <div class="footer-col">
+        <h3 data-en="Pages">الصفحات</h3>
+        <ul class="footer-links">
+          <li><a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-home"/></svg><span data-en="Home">الرئيسية</span></a></li>
+          <li><a href="/games"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grid"/></svg><span data-en="Games">الألعاب</span></a></li>
+          <li><a href="/download"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg><span data-en="Download">التحميل</span></a></li>
+          <li><a href="/faq"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-help"/></svg><span data-en="FAQ">الأسئلة الشائعة</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-en="Start Playing">ابدأ اللعب</h3>
+        <ul class="footer-links">
+          <li><a href="/play"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-globe"/></svg><span data-en="Play in Browser">العب من المتصفح</span></a></li>
+          <li><a href="https://github.com/mohamedshaheen26/El3abha/releases/download/apk-latest/el3abha.apk"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-android"/></svg><span data-en="Download Android APK">حمّل تطبيق أندرويد</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-en="© 2026 El3abha! — All rights reserved">© ٢٠٢٦ العبها! — جميع الحقوق محفوظة</span>
+      <span data-en="100% Free • Android &amp; Browser">مجانية بالكامل • أندرويد والمتصفح</span>
+    </div>
+  </div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>

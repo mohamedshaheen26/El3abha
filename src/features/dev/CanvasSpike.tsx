@@ -107,7 +107,7 @@ export function CanvasSpike() {
   return (
     <Screen
       edges={["top"]}
-      pinnedTop={<ScreenHeader title='Draw canvas spike' onBack={() => router.replace("/")} />}
+      pinnedTop={<ScreenHeader title='Draw canvas spike' onBack={() => router.replace("/play")} />}
     >
       <View style={{ padding: spacing.md, gap: spacing.md }}>
         <Card style={{ gap: spacing.xs }}>

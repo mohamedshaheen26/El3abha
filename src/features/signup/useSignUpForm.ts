@@ -49,11 +49,11 @@ export function useSignUpForm() {
 
         setNotice(t("checkEmail"));
       } else if (action === "google") {
-        if (await signInWithGoogle()) router.replace("/(tabs)");
+        if (await signInWithGoogle()) router.replace("/play");
       } else {
         await signInAsGuest();
 
-        router.replace("/(tabs)");
+        router.replace("/play");
       }
     } catch (e) {
       setError(

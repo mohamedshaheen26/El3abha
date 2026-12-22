@@ -132,7 +132,7 @@ export function useRoundResults() {
 
   const handleBackToRoom = useCallback(() => {
     if (!roundContext) {
-      router.replace("/");
+      router.replace("/play");
       return;
     }
 

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="الألعاب — العبها!" data-title-en="Games — El3abha!">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الألعاب — العبها!</title>
+<meta name="description" content="كل ألعاب العبها!: أتوبيس كومبليت وارسم وخمّن، وعدد اللاعبين في كل لعبة، وزرار يوديك تلعب على طول.">
+<meta name="theme-color" content="#0F1115">
+<meta property="og:title" content="الألعاب — العبها!">
+<meta property="og:description" content="كل ألعاب العبها!: أتوبيس كومبليت وارسم وخمّن، وعدد اللاعبين في كل لعبة، وزرار يوديك تلعب على طول.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+// Runs before the first paint: the saved theme and language are applied with no
+// flash of the wrong colours, and a player who already has a session gets the
+// play button in the hero instead of the download one.
+(function () {
+  var root = document.documentElement;
+  var theme = null;
+  try { theme = localStorage.getItem("theme"); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = "dark";
+  root.className = theme === "dark" ? "dark" : "";
+  var lang = null;
+  try { lang = localStorage.getItem("language"); } catch (e) {}
+  if (lang !== "ar" && lang !== "en") lang = "ar";
+  root.lang = lang;
+  root.dir = lang === "ar" ? "rtl" : "ltr";
+  root.setAttribute("data-lang", lang);
+
+  // A saved session only changes the hero: the page is the same for everyone,
+  // and a player who is already inside gets "play now" where a visitor gets the
+  // download button. The landing pages are never taken away from anyone.
+  try {
+    var now = Math.floor(Date.now() / 1000);
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (!key || key.indexOf("sb-") !== 0 || key.slice(-11) !== "-auth-token") continue;
+      var session = JSON.parse(localStorage.getItem(key) || "null");
+      if (session && session.access_token && (!session.expires_at || session.expires_at - 60 > now)) {
+        root.setAttribute("data-signed-in", "1");
+        break;
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="العبها!">
+      <span class="brand-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
+      <span class="brand-text">
+        <span class="brand-name" data-en="El3abha!">العبها!</span>
+        <span class="brand-tag" data-en="Games online with your friends &bull; El3abha">ألعاب أونلاين مع أصحابك &bull; El3abha</span>
+      </span>
+    </a>
+    <nav class="nav-desktop" aria-label="التنقل الرئيسي" data-en-aria="Main navigation"><a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-home"/></svg><span data-en="Home">الرئيسية</span></a><a href="/games" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grid"/></svg><span data-en="Games">الألعاب</span></a><a href="/download"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg><span data-en="Download">التحميل</span></a><a href="/faq"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-help"/></svg><span data-en="FAQ">الأسئلة الشائعة</span></a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع الليلي" data-en-aria="Switch between light and dark">
+        <svg class="icon icon-fill i-dark-mode" aria-hidden="true"><use href="/icons.svg#i-dark-mode"/></svg>
+        <svg class="icon icon-fill i-light-mode" aria-hidden="true"><use href="/icons.svg#i-light-mode"/></svg>
+      </button>
+      <button class="lang-btn" id="lang-toggle" type="button" aria-label="تغيير اللغة إلى الإنجليزية">EN</button>
+      <a class="signin-pill only-desktop" href="/login" aria-label="تسجيل الدخول" data-en-aria="Sign in">
+        <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-person-fill"/></svg>
+        <span data-en="Sign in">تسجيل الدخول</span>
+      </a>
+      <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="القائمة" data-en-aria="Menu">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="التنقل الرئيسي" data-en-aria="Main navigation"><a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-home"/></svg><span data-en="Home">الرئيسية</span></a><a href="/games" aria-current="page"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grid"/></svg><span data-en="Games">الألعاب</span></a><a href="/download"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg><span data-en="Download">التحميل</span></a><a href="/faq"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-help"/></svg><span data-en="FAQ">الأسئلة الشائعة</span></a>
+    <span class="menu-divider" role="presentation"></span>
+    <a class="signin-pill" href="/login" aria-label="تسجيل الدخول" data-en-aria="Sign in">
+      <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-person-fill"/></svg>
+      <span data-en="Sign in">تسجيل الدخول</span>
+    </a>
+  </nav>
+</header>
+<main>
+<section class="page-head wrap" aria-labelledby="page-title">
+  <h1 id="page-title" data-en="El3abha! games">ألعاب العبها!</h1>
+  <p data-en="Pick the game that fits your gathering and start a quick round from the browser or the app.">اختار اللعبة اللي تناسب قعدتكم وابدأوا جولة سريعة من المتصفح أو التطبيق.</p>
+</section>
+
+<section class="section wrap games-section">
+  <div class="games-stack">
+    <article class="game-row">
+      <div>
+        <div class="facts">
+          <span class="chip chip-success"><span class="dot" aria-hidden="true"></span><span data-en="Live now">متاحة الآن</span></span>
+          <span class="chip chip-muted">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-group"/></svg>
+            <span data-en="2 – 8 players">من ٢ لـ ٨ لاعبين</span>
+          </span>
+        </div>
+        <h2 data-en="Autobees Complete">أتوبيس كومبليت</h2>
+        <p data-en="The pen-and-paper game we all grew up with, now online with your friends. A letter appears and you fill the boxes the room picked: boy name, girl name, animal, plant, thing, country, food and job. The round ends on the timer or the first «Autobees Complete!», and everyone sees what was written.">لعبة الورقة والقلم اللي كلنا بنحبها، دلوقتي أونلاين مع أصحابك. بيظهرلك حرف، وتكتب في الخانات اللي الغرفة مختاراها: اسم ولد، اسم بنت، حيوان، نبات، جماد، بلاد، وأكلة ومهنة. الجولة بتخلص بالوقت أو أول واحد يضغط «أتوبيس كومبليت!»، وبعدها بنشوف مين كتب إيه.</p>
+        <a class="btn btn-primary btn-play" href="/play/games">
+          <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-play"/></svg>
+          <span data-en="Play">العب</span>
+        </a>
+      </div>
+      <div class="figure">
+        <img src="/img/bus-cover.jpg" width="512" height="286" decoding="async" alt="أتوبيس كومبليت: أتوبيس مليان لاعبين وحواليه حروف" data-en-alt="Autobees Complete: a bus full of players surrounded by letter tiles">
+      </div>
+    </article>
+
+    <article class="game-row">
+      <div>
+        <div class="facts">
+          <span class="chip chip-success"><span class="dot" aria-hidden="true"></span><span data-en="Live now">متاحة الآن</span></span>
+          <span class="chip chip-muted">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-group"/></svg>
+            <span data-en="2 – 8 players">من ٢ لـ ٨ لاعبين</span>
+          </span>
+        </div>
+        <h2 data-en="Draw &amp; Guess">ارسم وخمّن</h2>
+        <p data-en="One player draws and the rest guess. The game offers two words to pick from and a limited time to draw one without writing a single letter. Your friends watch the drawing live and race to the word before time runs out, and it changes every round.">واحد بيرسم والباقي بيخمنوا. اللعبة بتديك كلمتين تختار منهم واحدة، ووقت محدود ترسمها من غير ما تكتب حرف واحد. أصحابك بيشوفوا الرسمة لحظة بلحظة وبيحاولوا يوصلوا للكلمة قبل الوقت ما يخلص، والكلمة بتتغير كل جولة.</p>
+        <a class="btn btn-primary btn-play" href="/play/games">
+          <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-play"/></svg>
+          <span data-en="Play">العب</span>
+        </a>
+      </div>
+      <div class="figure">
+        <img src="/img/draw-cover.webp" width="1536" height="1024" decoding="async" alt="ارسم وخمّن: نوتة عليها رسومات وإيد بترسم صاروخ" data-en-alt="Draw &amp; Guess: an open notebook full of doodles with a hand drawing a rocket">
+      </div>
+    </article>
+  </div>
+
+  <div class="soon-card">
+    <span class="soon-ico"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-spark"/></svg></span>
+    <div>
+      <h2 data-en="More games on the way">ألعاب جاية في السكة</h2>
+      <p data-en="We are getting more party games ready, very soon, in the same El3abha spirit!">بنجهّز ألعاب جماعية تانية قريب جداً بنفس روح العبها!</p>
+    </div>
+    <span class="chip chip-muted" data-en="Soon">قريباً</span>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="footer-wrap">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a class="footer-brand-link" href="/" aria-label="العبها!">
+          <span class="footer-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
+          <span class="footer-name" data-en="El3abha! (العبها)">العبها! (El3abha)</span>
+        </a>
+        <p class="footer-desc" data-en="Free Arabic online party games. Create a room in seconds and play with friends from mobile or browser.">منصة ألعاب جماعية عربية أونلاين. اعمل غرفة في ثواني والعب مع أصحابك من الموبايل أو المتصفح.</p>
+      </div>
+      <div class="footer-col">
+        <h3 data-en="Pages">الصفحات</h3>
+        <ul class="footer-links">
+          <li><a href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-home"/></svg><span data-en="Home">الرئيسية</span></a></li>
+          <li><a href="/games"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-grid"/></svg><span data-en="Games">الألعاب</span></a></li>
+          <li><a href="/download"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg><span data-en="Download">التحميل</span></a></li>
+          <li><a href="/faq"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-help"/></svg><span data-en="FAQ">الأسئلة الشائعة</span></a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 data-en="Start Playing">ابدأ اللعب</h3>
+        <ul class="footer-links">
+          <li><a href="/play"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-globe"/></svg><span data-en="Play in Browser">العب من المتصفح</span></a></li>
+          <li><a href="https://github.com/mohamedshaheen26/El3abha/releases/download/apk-latest/el3abha.apk"><svg class="icon" aria-hidden="true"><use href="/icons.svg#i-android"/></svg><span data-en="Download Android APK">حمّل تطبيق أندرويد</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-en="© 2026 El3abha! — All rights reserved">© ٢٠٢٦ العبها! — جميع الحقوق محفوظة</span>
+      <span data-en="100% Free • Android &amp; Browser">مجانية بالكامل • أندرويد والمتصفح</span>
+    </div>
+  </div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>

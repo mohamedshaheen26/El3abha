@@ -1,5 +1,11 @@
 {
-  "buildCommand": "npx expo export --platform web",
+  "buildCommand": "npx expo export --platform web && node scripts/build-landing.mjs",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/games", "destination": "/games.html" },
+    { "source": "/download", "destination": "/download.html" },
+    { "source": "/faq", "destination": "/faq.html" },
+    { "source": "/(.*)", "destination": "/app.html" }
+  ]
 }
