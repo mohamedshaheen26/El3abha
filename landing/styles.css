@@ -759,7 +759,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
     color: var(--muted);
     transition: background 120ms ease, color 120ms ease;
   }
-  .nav-desktop a:hover { color: var(--text); }
+  .nav-desktop a:hover { color: var(--link-hover); }
   .nav-desktop a[aria-current="page"] {
     background: var(--surface);
     color: var(--text);
@@ -995,7 +995,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   flex: none;
 }
 .signin-pill .icon { width: 18px; height: 18px; color: var(--primary); }
-.signin-pill:hover { border-color: var(--primary); }
 
 /* On the phone the way in lives in the opened menu instead of the bar, and it
    keeps the app's own pill: the same 40, the same edge, the same person glyph
@@ -1054,8 +1053,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   text-decoration: none;
 }
 .footer-links a .icon { width: 16px; height: 16px; }
-.footer-links a:hover { color: var(--primary); }
-html.dark .footer-links a:hover { color: var(--text); }
+.footer-links a:hover { color: var(--link-hover); }
 .footer-bottom {
   margin-top: 32px;
   padding-top: 24px;
@@ -1080,3 +1078,22 @@ html.dark .footer-links a:hover { color: var(--text); }
   .footer-col { grid-column: span 4; }
   .footer-col:last-child { grid-column: span 3; }
 }
+
+/* ---------- round 10: one hover colour for every link ---------- */
+
+/* Hovering a link only ever changes its text colour, and that colour is the
+   brand's: primary on the light surface, and on the dark one the app's own
+   accent text, because primary itself is a dark maroon that measures 2.3 to 1
+   against the dark surface and would nearly erase the words. The icon buttons
+   keep the background hover they have always had. */
+:root { --link-hover: var(--primary); }
+html.dark { --link-hover: var(--accent); }
+
+.mobile-menu a { transition: color 120ms ease; }
+.mobile-menu a:hover { color: var(--link-hover); }
+.mobile-menu a[aria-current="page"]:hover { color: var(--on-primary); }
+.section-link { transition: color 120ms ease; }
+.section-link:hover { color: var(--link-hover); }
+.mini-more { transition: color 120ms ease; }
+.mini-more:hover { color: var(--link-hover); }
+.footer-links a { transition: color 120ms ease; }
