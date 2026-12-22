@@ -932,11 +932,10 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .mobile-menu a { padding: 11px 14px; border-radius: var(--r-md); }
 
 @media (min-width: 900px) {
-  /* The app's desktop bar runs the full width with 32 at each edge, over a page
-     column that is narrower than it, so the landing's bar does the same. */
+  /* The bar's background and edge run the full viewport, and its inner row sits
+     on the same 1280 container as the sections and the footer, so the brand and
+     the controls line up with everything below. The phone keeps its 16 edge. */
   .site-header .header-inner {
-    max-width: none;
-    padding-inline: 32px;
     min-height: 0;
     padding-block: 16px;
     gap: 12px;
