@@ -176,7 +176,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   display: grid;
   gap: 20px;
   grid-template-areas: "copy" "media" "actions";
-  padding-block: 28px 32px;
+  padding-block: 28px 16px;
 }
 .hero-copy { grid-area: copy; display: flex; flex-direction: column; gap: 10px; }
 .hero h1 {
@@ -409,7 +409,10 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
     align-items: center;
     column-gap: 40px;
     row-gap: 24px;
-    padding-block: 64px;
+    /* The picture now ends the hero, so the space under it is the hero's own
+       bottom padding plus the next section's top: 24 + 48 here, 16 + 28 on a
+       phone. Tighter than before, still the page's rhythm below. */
+    padding-block: 64px 24px;
   }
   .hero-copy { gap: 16px; }
   .hero h1 { font-size: 48px; line-height: 56px; letter-spacing: -0.5px; }
