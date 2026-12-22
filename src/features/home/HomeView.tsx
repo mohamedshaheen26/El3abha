@@ -145,9 +145,14 @@ export function HomeView({
           </Card>
         ) : null}
 
-        <AppText variant='headlineMd'>
-          {canPlay ? t("homeWelcomeNamed", { name: playerName }) : t("homeWelcome")}
-        </AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+          <View accessibilityElementsHidden importantForAccessibility='no-hide-descendants' aria-hidden>
+            <Icon name='waving-hand' size={20} tone='accent' />
+          </View>
+          <AppText variant='titleLg' style={{ flexShrink: 1 }}>
+            {canPlay ? t("homeWelcomeNamed", { name: playerName }) : t("homeWelcome")}
+          </AppText>
+        </View>
 
         {/* On a wide window the bar carries the way into a room, so the page does
             not repeat it. The phone's bar is compact and has neither, so both
