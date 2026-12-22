@@ -1014,3 +1014,71 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   border: 1px solid var(--line);
 }
 .mobile-menu a.signin-pill .icon { color: var(--primary); }
+
+/* ---------- round 9: the footer the user drew in Stitch ---------- */
+
+/* The design's footer: a containerLowest surface with a container-coloured top
+   edge, a 1152 column (the app's own content width), the brand at five twelfths,
+   the pages at four and the way in at three, then a hairline over the small
+   print. Everything below is the app's tokens, none of Stitch's Tailwind. */
+.site-footer { border-top-color: var(--tint-hover); }
+.footer-wrap {
+  width: 100%;
+  max-width: 1152px;
+  margin-inline: auto;
+  padding: 40px 16px;
+}
+.footer-grid { display: grid; gap: 32px; }
+.footer-brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.footer-mark {
+  width: 32px; height: 32px;
+  display: inline-grid; place-items: center;
+  border-radius: var(--r-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  flex: none;
+}
+.footer-mark .icon { width: 18px; height: 18px; }
+.footer-name { font-size: 20px; line-height: 28px; font-weight: 800; }
+.footer-desc {
+  margin-top: 12px;
+  max-width: 384px;
+  font-size: 14px; line-height: 22px;
+  color: var(--muted);
+}
+.footer-col h3 { font-size: 14px; line-height: 20px; font-weight: 700; color: var(--text); }
+.footer-links { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 22px; }
+.footer-links a {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; line-height: 22px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.footer-links a .icon { width: 16px; height: 16px; }
+.footer-links a:hover { color: var(--primary); }
+html.dark .footer-links a:hover { color: var(--text); }
+.footer-bottom {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--tint-hover);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  font-size: 12px; line-height: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
+  .footer-wrap { padding: 40px 24px; }
+  .footer-bottom { flex-direction: row; justify-content: space-between; text-align: start; }
+}
+
+@media (min-width: 768px) {
+  .footer-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .footer-brand-col { grid-column: span 5; }
+  .footer-col { grid-column: span 4; }
+  .footer-col:last-child { grid-column: span 3; }
+}
