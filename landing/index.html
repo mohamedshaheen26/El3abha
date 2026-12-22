@@ -162,7 +162,6 @@ html.dark .i-moon { display: none; }
   box-shadow: var(--shadow-sm);
 }
 .brand-name { font-size: 16px; line-height: 24px; font-weight: 700; white-space: nowrap; }
-.site-nav { display: none; }
 .header-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .btn-header { padding: 6px 12px; border-radius: 10px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .icon-btn {
@@ -453,24 +452,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   .brand { gap: 12px; }
   .brand-mark { width: 40px; height: 40px; font-size: 22px; }
   .brand-name { font-size: 20px; line-height: 28px; }
-  .site-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--tint);
-    border: 1px solid var(--line);
-  }
-  .site-nav a {
-    padding: 6px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    transition: background 120ms ease;
-  }
-  .site-nav a:hover { background: var(--surface); }
   .header-actions { gap: 12px; }
   .btn-header { padding: 8px 16px; font-size: 14px; line-height: 20px; }
   .icon-btn { width: 36px; height: 36px; font-size: 19px; }
@@ -591,10 +572,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
       <span class="brand-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="#i-gamepad-fill"/></svg></span>
       <span class="brand-name" data-en="El3abha!">العبها!</span>
     </a>
-    <nav class="site-nav" aria-label="التنقل الرئيسي" data-en-aria="Main navigation">
-      <a href="#games" data-en="Available games">الألعاب المتاحة</a>
-      <a href="#download" data-en="How to download">ازاي تنزلها</a>
-    </nav>
     <div class="header-actions">
       <a class="btn btn-primary btn-header" href="/play">
         <svg class="icon icon-fill only-desktop" aria-hidden="true"><use href="#i-play"/></svg>
