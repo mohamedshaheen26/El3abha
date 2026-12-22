@@ -945,3 +945,28 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
     font-size: 12px; line-height: 16px;
   }
 }
+
+/* ---------- round 7: the brand's tagline and the nav's icons ---------- */
+
+/* The app puts the tagline under the name and only shows it once the window is
+   wide enough for it, at 1240; the landing does the same. */
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-tag {
+  display: none;
+  font-size: 11px; line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (min-width: 1240px) {
+  .brand-tag { display: block; }
+}
+
+/* The nav items carry the page's icon the way the app's track does: 16 in the
+   desktop track, 18 in the mobile menu, with the label beside it. */
+.mobile-menu a { display: flex; align-items: center; gap: 10px; }
+.mobile-menu a .icon { font-size: 18px; }
+
+@media (min-width: 900px) {
+  .nav-desktop a { gap: 6px; }
+  .nav-desktop a .icon { font-size: 16px; }
+}

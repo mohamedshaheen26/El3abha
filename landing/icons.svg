@@ -19,4 +19,7 @@
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.6 12.6l4.6 4.6L19.4 6.8"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2.1"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3.4l1.8 4.4 4.4 1.8-4.4 1.8L11 15.8 9.2 11.4 4.8 9.6l4.4-1.8z"/><path d="M17.8 14.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.8 10.6L12 4l8.2 6.6"/><path d="M6.4 9.4v9.6h11.2V9.4"/><path d="M10.2 19v-4.6h3.6V19"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.8" y="3.8" width="7" height="7" rx="2"/><rect x="13.2" y="3.8" width="7" height="7" rx="2"/><rect x="3.8" y="13.2" width="7" height="7" rx="2"/><rect x="13.2" y="13.2" width="7" height="7" rx="2"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.5 9.4a2.5 2.5 0 114.2 2c-.8.7-1.7 1.2-1.7 2.3"/><circle cx="12" cy="16.7" r="1" fill="currentColor" stroke="none"/></symbol>
 </svg>
