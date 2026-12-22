@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export --platform web && node scripts/build-landing.mjs"
+    "export:web": "expo export --platform web && node scripts/build-landing.mjs",
+    "preview:web": "expo export --platform web && node scripts/build-landing.mjs && node scripts/serve-dist.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/cairo": "^0.4.2",
