@@ -19,7 +19,6 @@ import { HEADER_HEIGHT, radius, spacing } from "@/theme";
 import { useIsDesktop } from "@/theme/breakpoints";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
-import { Avatar } from "@/ui/Avatar";
 import { LogoBadge } from "@/ui/Button";
 import { DesktopNav } from "@/ui/DesktopNav";
 import { Icon, type IconName } from "@/ui/Icon";
@@ -72,7 +71,6 @@ export function AppHeaderView({
   // The tagline under the app name and the player's name need real room; below
   // those widths they drop out so the bar still holds on a single line.
   const showTagline = width >= 1240;
-  const showPlayerName = width >= 1120;
   const compact = width < 1120;
 
   const { user } = useAuth();
@@ -147,56 +145,29 @@ export function AppHeaderView({
           ) : null}
           {isDesktop && signedIn ? <CreateRoomPill onPress={onCreateRoom} disabled={inRoom} /> : null}
 
-          {/* The phone bar carries the player and nothing else while there is a
-              player: their switches live on the account page. A visitor has no
-              account page, so the two switches ride in the bar instead. */}
-          {isDesktop || !signedIn ? (
-            <HeaderCircle
-              icon={isDark ? "light-mode" : "dark-mode"}
-              label='theme'
-              onPress={onToggleTheme}
-            />
-          ) : null}
+          {/* Both switches sit in the bar in either layout. On the phone they
+              are the bar's only controls: the bottom bar already leads to the
+              account page, so the bar does not repeat it. */}
+          <HeaderCircle
+            icon={isDark ? "light-mode" : "dark-mode"}
+            label='theme'
+            onPress={onToggleTheme}
+          />
 
-          {isDesktop || !signedIn ? (
-            <LangCircle label={languageLabel} onPress={onToggleLanguage} />
-          ) : null}
+          <LangCircle label={languageLabel} onPress={onToggleLanguage} />
 
           {isDesktop ? (
             signedIn ? (
               <PlayerMenu
                 playerName={playerName}
                 avatarKey={avatarKey}
-                showName={showPlayerName}
                 onOpenProfile={onOpenProfile}
                 onSignOut={onSignOut}
               />
             ) : (
               <SignInPill onPress={() => router.push("/(auth)/login")} />
             )
-          ) : signedIn ? (
-            // The phone has no menu: the player is a straight way into the account
-            // page, so no chevron that would promise one.
-            <Pressable
-              accessibilityRole='button'
-              accessibilityLabel={playerName}
-              onPress={onOpenProfile}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: spacing.xs,
-                paddingHorizontal: spacing.sm,
-                paddingVertical: 4,
-                borderRadius: radius.full,
-                backgroundColor: colors.container,
-              }}
-            >
-              <Avatar avatarKey={avatarKey} size={28} />
-              <AppText variant='labelMd' numberOfLines={1} style={{ maxWidth: 90 }}>
-                {playerName}
-              </AppText>
-            </Pressable>
-          ) : (
+          ) : signedIn ? null : (
             <SignInPill compact onPress={() => router.push("/(auth)/login")} />
           )}
         </View>

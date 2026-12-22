@@ -274,7 +274,7 @@ function HomeGameCard({
         style={{
           padding: spacing.md,
           flexDirection: isDesktop ? "row" : "column",
-          alignItems: isDesktop ? "center" : "stretch",
+          alignItems: "stretch",
           justifyContent: "space-between",
           gap: spacing.sm,
         }}
@@ -303,8 +303,11 @@ function HomeGameCard({
             alignItems: "center",
             justifyContent: "center",
             gap: 6,
-            height: 44,
-            minWidth: 132,
+            // The phone stacks the row, so the button takes the card's width at a
+            // normal button height; the desktop keeps it beside the text.
+            alignSelf: isDesktop ? "center" : "stretch",
+            height: 48,
+            minWidth: isDesktop ? 132 : undefined,
             paddingHorizontal: spacing.lg,
             borderRadius: radius.md,
             backgroundColor: colors.primary,
