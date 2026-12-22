@@ -196,3 +196,18 @@ export const motion = {
   surfaceEnter: 220,
   surfaceExit: 150,
 } as const;
+
+// One elevation for every surface that lifts off the page: cards, the player's
+// menu and the confirm dialog all take it, so none of them can drift to a
+// heavier drop than the others. It is the same shape as the landing's small
+// shadow, a 1px drop with a 3px blur; the dark surface needs more opacity for
+// the same read, which is the only thing that changes between the schemes.
+export const elevation = {
+  raised: (isDark: boolean) => ({
+    shadowColor: "#000000",
+    shadowOpacity: isDark ? 0.35 : 0.06,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  }),
+} as const;

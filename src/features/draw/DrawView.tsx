@@ -556,7 +556,6 @@ function CanvasCard({
         padding: isDesktop ? 16 : 12,
         gap: isDesktop ? 16 : 12,
         borderRadius: 28,
-        shadowOpacity: 0.04,
       }}
     >
       <View
@@ -850,7 +849,7 @@ function Players({
     );
   return (
     <Card
-      style={{ padding: 20, borderRadius: 28, gap: 14, shadowOpacity: 0.04 }}
+      style={{ padding: 20, borderRadius: 28, gap: 14 }}
     >
       <View
         style={{
@@ -885,7 +884,6 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
         borderRadius: 28,
         padding: desktop ? 20 : 14,
         gap: desktop ? 16 : 12,
-        shadowOpacity: 0.04,
       }}
     >
       {desktop && <AppText variant="titleMd">{t("drawGuesses")}</AppText>}

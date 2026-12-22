@@ -3,7 +3,7 @@ import { Modal, View } from "react-native";
 import { gameNameKey } from "@/lib/gameName";
 import type { CurrentRoom } from "@/lib/useCurrentRoom";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { radius, spacing } from "@/theme";
+import { elevation, radius, spacing } from "@/theme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
 import { Button } from "@/ui/Button";
@@ -29,7 +29,7 @@ export function RoomResumeDialog({
   onLeave: () => void;
 }) {
   const { t } = useLanguage();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const game = room?.gameType ? t(gameNameKey(room.gameType)) : null;
 
   return (
@@ -64,11 +64,7 @@ export function RoomResumeDialog({
             borderWidth: 1,
             borderColor: colors.outlineVariant,
             backgroundColor: colors.containerLowest,
-            shadowColor: "#000000",
-            shadowOpacity: 0.24,
-            shadowRadius: 24,
-            shadowOffset: { width: 0, height: 12 },
-            elevation: 12,
+            ...elevation.raised(isDark),
           }}
         >
           <View

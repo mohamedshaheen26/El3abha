@@ -6,7 +6,7 @@ import { Image, Pressable, TextInput, View } from "react-native";
 import { ART } from "@/constants/art";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { fonts, radius, spacing } from "@/theme";
+import { elevation, fonts, radius, spacing } from "@/theme";
 import { useIsDesktop } from "@/theme/breakpoints";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppHeader } from "@/ui/AppHeader";
@@ -343,10 +343,7 @@ function GameCard({
         borderColor: selected ? colors.primary : colors.outlineVariant,
         backgroundColor: colors.containerLowest,
         opacity: available || selected ? 1 : 0.8,
-        shadowColor: "#000",
-        shadowOpacity: isDark ? 0.4 : 0.08,
-        shadowRadius: 6,
-        shadowOffset: { width: 0, height: 2 },
+        ...elevation.raised(isDark),
       }}
     >
       <View
