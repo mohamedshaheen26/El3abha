@@ -23,12 +23,14 @@ import {
   subscribeFatalError,
 } from "@/lib/crashGuard";
 import { installFocusRing } from "@/lib/focusRing";
+import { useAppUpdate } from "@/lib/useAppUpdate";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { LanguageProvider, useLanguage } from "@/providers/LanguageProvider";
 import { colors } from "@/theme";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { CrashScreen } from "@/ui/CrashScreen";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
+import { UpdateDialog } from "@/ui/UpdateDialog";
 
 // Before anything renders: keep an uncaught error on screen instead of letting
 // React Native's fatal handler close a release build.
@@ -71,6 +73,9 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
   // An error that escaped React entirely still lands here, and the screen it
   // draws keeps the app open with the details on it.
   const [fatal, setFatal] = useState<Error | null>(null);
+  // A newer APK on the release page is pulled in and offered here, over any
+  // screen, so an installed app never waits for someone to send it a file.
+  const update = useAppUpdate();
 
   useEffect(() => subscribeFatalError(setFatal), []);
 
@@ -105,6 +110,12 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="game/[id]" options={{ gestureEnabled: false }} />
         </Stack>
       </ErrorBoundary>
+      <UpdateDialog
+        state={update.state}
+        onUpdate={update.update}
+        onRetry={update.retry}
+        onLater={update.later}
+      />
     </View>
   );
 }
