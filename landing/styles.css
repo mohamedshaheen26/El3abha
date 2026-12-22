@@ -76,9 +76,11 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
 .icon { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
 .icon-fill { fill: currentColor; stroke: none; }
-.i-sun { display: none; }
-html.dark .i-sun { display: inline-block; }
-html.dark .i-moon { display: none; }
+/* The app's own theme glyphs: MaterialIcons "light-mode" (shown while dark) and
+   "dark-mode" (shown while light), lifted from the app's icon font. */
+.i-light-mode { display: none; }
+html.dark .i-light-mode { display: inline-block; }
+html.dark .i-dark-mode { display: none; }
 [dir="rtl"] .flip { transform: scaleX(-1); }
 
 .wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--pad); }
@@ -996,18 +998,19 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .signin-pill .icon { width: 18px; height: 18px; color: var(--primary); }
 .signin-pill:hover { border-color: var(--primary); }
 
-/* On the phone the bar already carries the menu button, the theme switch and
-   the language switch beside the brand, so the way in takes the app's round
-   control footprint there rather than the full pill. */
-.signin-circle {
-  display: inline-grid; place-items: center;
-  width: 40px; height: 40px;
+/* On the phone the way in lives in the opened menu instead of the bar, and it
+   keeps the app's own pill: the same 40, the same edge, the same person glyph
+   and label, run the width of the menu under a hairline. */
+.menu-divider { height: 1px; margin: 8px 0 10px; background: var(--line); }
+.mobile-menu a.signin-pill {
+  width: 100%;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--line);
+  font-size: 14px; line-height: 20px;
   background: var(--tint);
-  color: var(--primary);
-  text-decoration: none;
-  flex: none;
+  color: var(--text);
+  border: 1px solid var(--line);
 }
-.signin-circle .icon { width: 20px; height: 20px; }
-.signin-circle:hover { border-color: var(--primary); }
+.mobile-menu a.signin-pill .icon { color: var(--primary); }
