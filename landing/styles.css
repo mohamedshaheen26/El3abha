@@ -1127,3 +1127,14 @@ html.dark { --tint-high: #2E3440; } /* containerHigh */
    under a single button on a dark band. Every primary button now takes the same
    small shadow the ghost one uses, from the one .btn-primary rule above, so the
    download button, the closing bands and the play button cannot drift apart. */
+
+/* ---------- round 15: the FAQ answers open and close instead of snapping ---------- */
+
+/* Each answer sits in a panel that the page's script grows from nothing to its
+   own height and back, with the text fading in step; the chevron turns with it.
+   Without the script, or with reduced motion asked for, the native <details>
+   still opens and closes on its own, just without the tween. */
+.faq-panel { overflow: hidden; }
+.faq-item > summary .chev { transition: transform 220ms ease; }
+.faq-item[open] > summary .chev,
+.faq-item.is-open > summary .chev { transform: rotate(180deg); }

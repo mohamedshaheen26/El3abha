@@ -82,4 +82,80 @@
       if (window.innerWidth >= 900) closeMenu();
     });
   }
+
+  // The FAQ answers: the panel's height is tweened while the answer itself fades,
+  // and the chevron turns with them. The fade sits on the paragraph rather than
+  // on the panel, because a transition on the panel's own opacity does not run
+  // inside a <details> that has just opened. With reduced motion asked for the
+  // native <details> takes the click instead, so nothing moves.
+  var reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var FAQ_MS = 220;
+
+  Array.prototype.forEach.call(document.querySelectorAll("details.faq-item"), function (item) {
+    var summary = item.querySelector("summary");
+    var panel = item.querySelector(".faq-panel");
+    var answer = panel ? panel.querySelector(".faq-body") : null;
+    if (!summary || !panel || !answer) return;
+
+    var running = false;
+
+    function settle() {
+      panel.style.transition = "";
+      panel.style.height = "";
+      answer.style.transition = "";
+      answer.style.opacity = "";
+      running = false;
+    }
+
+    if (!item.open && !(reduceMotion && reduceMotion.matches)) {
+      panel.style.height = "0px";
+      answer.style.opacity = "0";
+    }
+
+    summary.addEventListener("click", function (event) {
+      if (reduceMotion && reduceMotion.matches) {
+        // The browser's own toggle, with nothing left over from the tween.
+        settle();
+        return;
+      }
+      event.preventDefault();
+      if (running) return;
+      running = true;
+
+      var from = panel.getBoundingClientRect().height;
+
+      function tween(to, onDone) {
+        panel.style.transition = "height " + FAQ_MS + "ms ease";
+        answer.style.transition = "opacity " + FAQ_MS + "ms ease";
+        panel.style.height = to + "px";
+        answer.style.opacity = to === 0 ? "0" : "1";
+        panel.addEventListener("transitionend", function onEnd(e) {
+          if (e.propertyName !== "height") return;
+          panel.removeEventListener("transitionend", onEnd);
+          onDone();
+        });
+      }
+
+      if (item.open) {
+        panel.style.height = from + "px";
+        answer.style.opacity = "1";
+        item.classList.remove("is-open");
+        requestAnimationFrame(function () {
+          tween(0, function () {
+            item.open = false;
+            settle();
+          });
+        });
+      } else {
+        item.open = true;
+        item.classList.add("is-open");
+        var to = panel.scrollHeight;
+        panel.style.height = "0px";
+        answer.style.opacity = "0";
+        requestAnimationFrame(function () {
+          tween(to, settle);
+        });
+      }
+    });
+  });
 })();
