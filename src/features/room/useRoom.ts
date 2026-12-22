@@ -109,7 +109,7 @@ export function useRoom() {
       // that nothing will ever start.
       if (result.room.closed_at) {
         setFlashMessage(t("roomClosed"));
-        router.replace("/(tabs)");
+        router.replace("/play");
 
         return;
       }
@@ -308,7 +308,7 @@ export function useRoom() {
       // He is going home himself, so his screen does not wait for the realtime
       // event to tell it the room is closed.
       setFlashMessage(t("roomClosedByYou"));
-      router.replace("/(tabs)");
+      router.replace("/play");
     } catch (err) {
       setError(errorText(err) || "تعذر إغلاق الغرفة");
     } finally {
@@ -325,7 +325,7 @@ export function useRoom() {
 
       await leaveRoom(room.id);
 
-      router.replace("/");
+      router.replace("/play");
     } catch (err) {
       setError(errorText(err) || "حدث خطأ أثناء مغادرة الغرفة");
     } finally {

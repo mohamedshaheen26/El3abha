@@ -64,7 +64,7 @@ export function FinalResultsScreen() {
   const goRoom = () => {
     if (fromProfile) {
       if (router.canGoBack()) router.back();
-      else router.replace("/profile");
+      else router.replace("/play/profile");
       return;
     }
     if (roomId) {
@@ -72,7 +72,7 @@ export function FinalResultsScreen() {
       return;
     }
 
-    router.replace("/");
+    router.replace("/play");
   };
 
   if (loading) {

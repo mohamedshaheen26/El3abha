@@ -33,11 +33,11 @@ export function DesktopNav({
   // Only the two places a player goes back to. The account page and signing out
   // live in the player menu at the end of the bar.
   const tabs: { key: string; label: string; path: string; icon: IconName }[] = [
-    { key: "index", label: t("home"), path: "/", icon: "home" },
-    { key: "games", label: t("games"), path: "/games", icon: "grid-view" },
+    { key: "index", label: t("home"), path: "/play", icon: "home" },
+    { key: "games", label: t("games"), path: "/play/games", icon: "grid-view" },
   ];
 
-  const activeKey = pathname.startsWith("/games") ? "games" : "index";
+  const activeKey = pathname.startsWith("/play/games") ? "games" : "index";
 
   return (
     <View

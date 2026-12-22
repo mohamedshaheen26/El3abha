@@ -152,7 +152,7 @@ export function DrawScreen() {
       return;
     }
 
-    router.replace("/");
+    router.replace("/play");
   }, [roomId]);
 
   const leaveDialog = (

@@ -90,15 +90,15 @@ export function CreateRoomScreen() {
       return;
     }
 
-    router.replace("/games");
+    router.replace("/play/games");
   };
 
   // The phone's bar is drawn here too, on a screen that sits outside the tab
   // navigator: the design keeps it under the form, with the games tab lit.
   const goTab = (key: string) => {
-    if (key === "index") router.navigate("/");
-    else if (key === "games") router.navigate("/games");
-    else router.navigate("/profile");
+    if (key === "index") router.navigate("/play");
+    else if (key === "games") router.navigate("/play/games");
+    else router.navigate("/play/profile");
   };
 
   return (

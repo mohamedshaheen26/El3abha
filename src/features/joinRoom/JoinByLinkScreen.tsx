@@ -93,7 +93,7 @@ export function JoinByLinkScreen() {
               <Button
                 label={t("backHome")}
                 variant='secondary'
-                onPress={() => router.replace("/")}
+                onPress={() => router.replace("/play")}
               />
             </>
           ) : null}

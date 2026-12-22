@@ -225,8 +225,8 @@ export function AppHeader({
       languageLabel={language === "ar" ? "EN" : "عربي"}
       onToggleLanguage={toggleLanguage}
       onToggleTheme={toggleScheme}
-      onOpenProfile={() => go("/profile")}
-      onSignOut={() => go("/(tabs)", () => signOut())}
+      onOpenProfile={() => go("/play/profile")}
+      onSignOut={() => go("/play", () => signOut())}
       inRoom={Boolean(room)}
       onNavigate={go}
     />

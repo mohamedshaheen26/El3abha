@@ -134,7 +134,7 @@ export function GameScreen() {
       return;
     }
 
-    router.replace("/");
+    router.replace("/play");
   };
 
   if (!round) {

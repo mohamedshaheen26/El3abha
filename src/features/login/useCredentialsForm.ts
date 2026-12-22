@@ -33,16 +33,16 @@ export function useCredentialsForm() {
       if (action === "login") {
         await signIn(email.trim(), password);
 
-        router.replace("/(tabs)");
+        router.replace("/play");
       } else if (action === "google") {
         // The web build leaves the page and comes back signed in on its own. On
         // a phone the browser sheet closes over this screen, so it moves on here
         // when a session actually came back.
-        if (await signInWithGoogle()) router.replace("/(tabs)");
+        if (await signInWithGoogle()) router.replace("/play");
       } else {
         await signInAsGuest();
 
-        router.replace("/(tabs)");
+        router.replace("/play");
       }
     } catch (e) {
       setError(

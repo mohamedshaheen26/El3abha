@@ -156,7 +156,7 @@ export function ProfileScreen() {
       onSignOut={
         user
           ? () => {
-              void signOut().then(() => router.replace("/(tabs)"));
+              void signOut().then(() => router.replace("/play"));
             }
           : undefined
       }
