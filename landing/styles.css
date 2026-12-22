@@ -675,7 +675,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .dl-line .icon { font-size: 17px; margin-top: 2px; flex: none; }
 .dl-line .icon.ok { color: var(--success-dot); }
 
-/* The app, drawn small: a phone frame with two real game rows inside. */
+/* The app, shown small: a phone frame holding a real screenshot of it. */
 .phone {
   width: 100%; max-width: 250px;
   margin-inline: auto;
@@ -692,57 +692,12 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   background: var(--line);
 }
 .phone-app {
-  display: grid; gap: 8px;
-  padding: 10px;
+  overflow: hidden;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 20px;
 }
-.phone-head { display: flex; align-items: center; justify-content: space-between; }
-.phone-brand { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.phone-brand .dot-mark {
-  width: 20px; height: 20px; border-radius: 6px;
-  display: grid; place-items: center;
-  background: var(--primary); color: var(--on-primary);
-  font-size: 11px;
-}
-.phone-pill {
-  padding: 2px 8px; border-radius: 999px;
-  background: var(--tint); border: 1px solid var(--line);
-  color: var(--muted); font-size: 10px; font-weight: 600;
-}
-.phone-card {
-  display: grid; gap: 7px;
-  padding: 9px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-.phone-card .phone-thumb {
-  height: 62px; border-radius: 10px; overflow: hidden; background: var(--tint);
-}
-.phone-card .phone-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.phone-card h4 { font-size: 12px; line-height: 18px; font-weight: 700; }
-.phone-card .meta { color: var(--muted); font-size: 10px; line-height: 14px; }
-.phone-btn {
-  display: block; text-align: center;
-  padding: 7px 10px; border-radius: 9px;
-  background: var(--primary); color: var(--on-primary);
-  font-size: 11px; font-weight: 700;
-}
-.phone-row {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.phone-row .phone-thumb-sm {
-  width: 40px; height: 34px; border-radius: 8px; overflow: hidden; background: var(--tint); flex: none;
-}
-.phone-row .phone-thumb-sm img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.phone-row h4 { font-size: 11px; line-height: 16px; font-weight: 700; }
-.phone-row .meta { color: var(--muted); font-size: 10px; line-height: 14px; }
+.phone-app img { display: block; width: 100%; height: auto; }
 
 .dl-steps { display: grid; gap: 12px; margin-top: 16px; }
 .dl-step {
@@ -882,4 +837,27 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 @media (min-width: 900px) {
   .hero { grid-template-areas: "copy media" "actions media"; }
   .faq-acc { max-width: none; }
+}
+
+/* ---------- round 3: chip spacing, real app screen, app-style nav ---------- */
+
+/* The download chip is the heading's own label: tight under the card's top edge
+   and a little clear of the heading, so it reads as one block with it. */
+.dl-chips { margin: -6px 0 10px; }
+
+/* The active page wears the app's tab-bar treatment: a filled primary block
+   with the icon and label in onPrimary. Inactive items stay plain text. */
+.mobile-menu a[aria-current="page"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+@media (min-width: 900px) {
+  .dl-chips { margin: -10px 0 12px; }
+  .nav-desktop a[aria-current="page"] {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: none;
+  }
+  .nav-desktop a[aria-current="page"]:hover { color: var(--on-primary); }
 }
