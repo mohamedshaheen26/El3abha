@@ -51,6 +51,8 @@ export function ThemeProvider({
     // white band under a dark screen on a short page.
     document.documentElement.style.backgroundColor = palettes[scheme].background;
     document.body.style.backgroundColor = palettes[scheme].background;
+    // The keyboard focus ring on text fields, in the current palette's primary.
+    document.documentElement.style.setProperty("--app-focus-ring", palettes[scheme].primary);
   }, [scheme, initialScheme]);
 
   const toggleScheme = useCallback(() => {
