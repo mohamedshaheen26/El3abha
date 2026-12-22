@@ -141,7 +141,7 @@ html.dark .i-dark-mode { display: none; }
   white-space: nowrap;
   transition: background 120ms ease;
 }
-.lang-btn:hover { background: var(--tint-hover); }
+.lang-btn:hover { background: var(--tint); }
 
 /* ---------- buttons ---------- */
 .btn {
@@ -1013,6 +1013,12 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 }
 .mobile-menu a.signin-pill .icon { color: var(--primary); }
 
+/* The way in answers the pointer the way the app's bar does: its surface lifts
+   one step up the container scale and nothing else moves. The same holds for
+   the pill inside the opened menu, whose label keeps its colour. */
+.signin-pill:hover { background: var(--tint-hover); }
+.mobile-menu a.signin-pill:hover { background: var(--tint-hover); color: var(--text); }
+
 /* ---------- round 9: the footer the user drew in Stitch ---------- */
 
 /* The design's footer: a containerLowest surface with a container-coloured top
@@ -1097,3 +1103,14 @@ html.dark { --link-hover: var(--accent); }
 .mini-more { transition: color 120ms ease; }
 .mini-more:hover { color: var(--link-hover); }
 .footer-links a { transition: color 120ms ease; }
+
+
+/* ---------- round 12: the bar's controls answer the pointer like the app's ---------- */
+
+/* The theme switch already rests on the container surface (the app's own
+   HeaderCircle colour), so its hover is the next step up the same scale: the
+   containerHigh token. The language switch and the way in were lifted one step
+   in the round above. Nothing here is a new colour, only the app's own scale. */
+:root { --tint-high: #EEE6E9; }   /* containerHigh */
+html.dark { --tint-high: #2E3440; } /* containerHigh */
+.icon-btn:hover { background: var(--tint-high); }
