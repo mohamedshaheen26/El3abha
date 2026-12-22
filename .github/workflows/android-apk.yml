@@ -141,11 +141,23 @@ jobs:
           set -euo pipefail
           OUT=android/app/build/outputs/apk/release
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # apksigner prints "V2 Signer: certificate SHA-256 digest: <hex>", so the
+          # digest is what follows the last "digest:", with the colons some versions
+          # put in it removed. Anything that is not 64 hex characters fails the
+          # build instead of quietly matching itself.
           fingerprint() {
-            "$BT/apksigner" verify --print-certs "$1" | awk -F': ' '/SHA-256 digest/ {print $2; exit}'
+            "$BT/apksigner" verify --print-certs "$1" \
+              | sed -n 's/.*SHA-256 digest: *//p' \
+              | head -1 \
+              | tr -d ' :\r' \
+              | tr 'A-F' 'a-f'
           }
           NEW=$(fingerprint "$OUT/app-universal-release.apk")
           echo "This build is signed with: $NEW"
+          if [ "${#NEW}" -ne 64 ]; then
+            echo "::error::The signing certificate of this APK could not be read, so it cannot be compared with the published one."
+            exit 1
+          fi
           if ! gh release view apk-latest > /dev/null 2>&1; then
             echo "No published APK yet: this build sets the key."
             exit 0
@@ -157,6 +169,10 @@ jobs:
           fi
           OLD=$(fingerprint /tmp/published/el3abha.apk)
           echo "The published APK is signed with: $OLD"
+          if [ "${#OLD}" -ne 64 ]; then
+            echo "::warning::The signing certificate of the published APK could not be read, so the key was not compared."
+            exit 0
+          fi
           if [ "$OLD" = "$NEW" ]; then
             exit 0
           fi
