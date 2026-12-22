@@ -283,6 +283,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 /* The real cover art from the app, at its own ratio so nothing is cropped. */
 .cover { border-radius: var(--r-md); overflow: hidden; background: var(--tint); line-height: 0; }
 .cover img { display: block; width: 100%; height: auto; }
+.hero-cover { border-radius: var(--r-lg); }
 .ph-video { aspect-ratio: 16 / 9; border-radius: var(--r-lg); }
 
 /* ---------- sections ---------- */
@@ -601,16 +602,15 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 <main>
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <h1 id="hero-title" data-en="Get your friends together in seconds and play online!">تجمّع أصحابك في ثواني والعبوا أونلاين!</h1>
+      <h1 id="hero-title" data-en="Get your friends together in seconds and play online!">جمع أصحابك في ثواني والعبوا أونلاين!</h1>
       <p class="hero-lede only-desktop" data-en="Every game your gathering loves, Autobees Complete and Draw &amp; Guess, in one light app. Make a room with a code, send it to the group, and the challenge starts right away.">كل ألعاب القعدة اللي بتحبها، أتوبيس كومبليت وارسم وخمّن، في تطبيق واحد خفيف. اعمل غرفة بكود، ابعته للشلة، وابدأوا التحدي فوراً.</p>
       <p class="hero-lede only-mobile" data-en="Autobees Complete and Draw &amp; Guess in one light app. Make a room with a code, send it to the group, and the challenge starts right away.">أتوبيس كومبليت وارسم وخمّن في تطبيق واحد خفيف. اعمل غرفة بكود، ابعته للشلة، وابدأوا التحدي فوراً.</p>
     </div>
 
     <div class="hero-media">
       <div class="hero-card">
-        <div class="ph ph-video">
-          <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
-          <span class="ph-label" data-en="El3abha! game screenshot">صورة توضيحية للعبة العبها!</span>
+        <div class="cover hero-cover">
+          <img src="/img/hero-friends.webp" width="1536" height="1024" fetchpriority="high" decoding="async" alt="خمسة أصحاب قاعدين على سجادة وبيلعبوا مع بعض" data-en-alt="Five friends sitting on a rug playing together">
         </div>
         <div class="hero-meta">
           <div class="hero-meta-left">
