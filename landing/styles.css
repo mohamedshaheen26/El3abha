@@ -1024,9 +1024,9 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .site-footer { border-top-color: var(--tint-hover); }
 .footer-wrap {
   width: 100%;
-  max-width: 1152px;
+  max-width: var(--wrap);
   margin-inline: auto;
-  padding: 40px 16px;
+  padding: 40px var(--pad);
 }
 .footer-grid { display: grid; gap: 32px; }
 .footer-brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
@@ -1072,7 +1072,6 @@ html.dark .footer-links a:hover { color: var(--text); }
 }
 
 @media (min-width: 640px) {
-  .footer-wrap { padding: 40px 24px; }
   .footer-bottom { flex-direction: row; justify-content: space-between; text-align: start; }
 }
 
