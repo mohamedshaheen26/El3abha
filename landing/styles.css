@@ -890,3 +890,58 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   .games-section { padding-top: 10px; }
   .game-row p { font-size: 17px; line-height: 28px; }
 }
+
+/* ---------- round 6: the header, matched to the app's own bar ---------- */
+
+/* The app's bar is containerLowest with a one-pixel outlineVariant edge, no
+   shadow, 72 tall on a phone and 32 of edge padding on desktop, with the brand
+   badge at 40 and the name at 20. */
+.site-header { box-shadow: none; }
+.header-inner { min-height: 72px; padding-block: 8px; gap: 8px; }
+.brand { gap: 10px; }
+.brand-mark {
+  width: 40px; height: 40px;
+  border-radius: var(--r-md);
+  font-size: 22px;
+  box-shadow: none;
+}
+.brand-name { font-size: 20px; line-height: 28px; }
+
+/* The bar's round controls: the theme switch on the container tint with no
+   ring, the language switch ringed, both 40 across as the app draws them. */
+.icon-btn { width: 40px; height: 40px; font-size: 20px; border: 0; background: var(--tint-hover); }
+.lang-btn {
+  width: 40px; height: 40px; padding: 0;
+  display: grid; place-items: center;
+  font-size: 12px; line-height: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.header-play-mobile { width: 40px; height: 40px; padding: 0; border-radius: 999px; font-size: 20px; }
+
+/* The way in is the app's primary pill: 40 high, fully rounded. */
+.btn-header { height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; line-height: 20px; }
+
+.mobile-menu a { padding: 11px 14px; border-radius: var(--r-md); }
+
+@media (min-width: 900px) {
+  /* The app's desktop bar runs the full width with 32 at each edge, over a page
+     column that is narrower than it, so the landing's bar does the same. */
+  .site-header .header-inner {
+    max-width: none;
+    padding-inline: 32px;
+    min-height: 0;
+    padding-block: 16px;
+    gap: 12px;
+  }
+
+  /* The nav is the app's segmented track: a 3px padded containerLow track with
+     34-high items, and the current page on primary. */
+  .nav-desktop { padding: 3px; gap: 2px; border: 0; }
+  .nav-desktop a {
+    height: 34px;
+    display: inline-flex; align-items: center;
+    padding: 0 12px;
+    font-size: 12px; line-height: 16px;
+  }
+}
