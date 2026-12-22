@@ -1,115 +1,253 @@
 import { router } from "expo-router";
+import { Image, Platform, Pressable, View } from "react-native";
 
 import { ART } from "@/constants/art";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { spacing } from "@/theme";
-import { AppText } from "@/ui/AppText";
-import { Button } from "@/ui/Button";
-import { Card } from "@/ui/Card";
-import { Badge } from "@/ui/Chip";
-import { Icon } from "@/ui/Icon";
-import { Screen, Section } from "@/ui/Screen";
+import { elevation, radius, spacing } from "@/theme";
+import { useIsDesktop } from "@/theme/breakpoints";
+import { useTheme } from "@/theme/ThemeProvider";
 import { AppHeader } from "@/ui/AppHeader";
-import { Image, View } from "react-native";
+import { AppText } from "@/ui/AppText";
+import { Icon } from "@/ui/Icon";
+import { Screen } from "@/ui/Screen";
 
+type WebPressState = { pressed: boolean; hovered?: boolean; focused?: boolean };
+
+// The catalogue: the games that are playable, each a wide card with what it is
+// and how long a round runs, and the ones still coming, quieter and without a
+// button. Nothing on this page creates a room: that lives in the bar and on the
+// home page, and a card here only opens its game.
 export function GamesScreen() {
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const isDesktop = useIsDesktop();
   // A visitor with no session only looks: the way to a room is the sign-in card.
   const { user } = useAuth();
 
+  const openBus = () => {
+    if (!user) {
+      router.push("/(auth)/login");
+      return;
+    }
+    router.push("/create-room");
+  };
+
+  const openDraw = () => {
+    if (!user) {
+      router.push("/(auth)/login");
+      return;
+    }
+    router.push({ pathname: "/create-room", params: { game: "draw_guess" } });
+  };
+
   return (
     <Screen scroll edges={["top"]} bleedTop={<AppHeader />}>
-      <View style={{ padding: spacing.md, gap: spacing.lg }}>
-        <View style={{ gap: 2 }}>
-          <AppText variant='headlineMd'>{t("gamesLibrary")}</AppText>
-          <AppText variant='bodyMd' tone='muted'>
-            {t("chooseGame")}
+      <View
+        style={{
+          paddingHorizontal: isDesktop ? spacing.lg : spacing.md,
+          paddingVertical: isDesktop ? spacing.xl : spacing.md,
+          gap: isDesktop ? spacing.xl : spacing.lg,
+        }}
+      >
+        <View style={{ gap: 6 }}>
+          <AppText variant={isDesktop ? "headlineLg" : "headline"}>
+            {t("allGamesHeading")}
+          </AppText>
+          <AppText variant='bodyLg' tone='muted' style={{ maxWidth: 620 }}>
+            {t("allGamesLede")}
           </AppText>
         </View>
 
-        <Card padded={false} raised style={{ overflow: "hidden" }}>
-          <Image source={ART.busHero} style={{ width: "100%", aspectRatio: 512 / 286 }} resizeMode='cover' />
-          <View style={{ padding: spacing.md, gap: spacing.sm }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <Badge label={t("firstGameAvailable")} tone='success' />
-              <AppText variant='labelMd' tone='muted'>
-                {t("playersOnline")}
-              </AppText>
-            </View>
-            <AppText variant='headlineMd'>{t("busComplete")}</AppText>
-            <AppText variant='bodyMd' tone='muted'>
-              {t("busHeroDesc")}
-            </AppText>
-            {user ? (
-              <Button
-                label={t("startRoomWithFriends")}
-                icon='play-arrow'
-                onPress={() => router.push("/create-room")}
-              />
-            ) : null}
-          </View>
-        </Card>
+        <View style={{ gap: spacing.md }}>
+          <AppText variant='titleLg'>{t("availableNowHeading")}</AppText>
 
-        <Card style={{ gap: spacing.sm }}>
-          <View style={{ flexDirection: "row" }}>
-            <Badge label={t("firstGameAvailable")} tone='success' />
-          </View>
-          <AppText variant='titleMd'>{t("drawGuess")}</AppText>
-          <AppText variant='bodyMd' tone='muted'>{t("drawDescLong")}</AppText>
-          <Button label={t("playDraw")} icon='brush' onPress={() => user
-            ? router.push({ pathname: "/create-room", params: { game: "draw_guess" } })
-            : router.push("/(auth)/login")}
+          <LibraryCard
+            art={ART.busHero}
+            aspect={512 / 286}
+            title={t("busComplete")}
+            desc={t("busLibraryDesc")}
+            players={t("playersTwoToEight")}
+            length={t("busRoundLength")}
+            isDesktop={isDesktop}
+            onPlay={openBus}
           />
-        </Card>
 
-        <Section title={t("moreGamesComing")}>
-          <ComingRow
-            art={ART.cardLetters}
-            title={t("letterChallenge")}
-            desc={t("letterChallengeDesc")}
-            icon='text-fields'
+          <LibraryCard
+            art={ART.cardDraw}
+            aspect={512 / 382}
+            title={t("drawGuess")}
+            desc={t("drawLibraryDesc")}
+            players={t("playersTwoToEight")}
+            length={t("drawRoundLength")}
+            isDesktop={isDesktop}
+            onPlay={openDraw}
           />
-          <ComingRow art={ART.cardTrivia} title={t("trivia")} desc={t("triviaDescLong")} icon='lightbulb-outline' />
-        </Section>
+        </View>
+
+        <View style={{ gap: spacing.md }}>
+          <AppText variant='titleLg' tone='muted'>
+            {t("comingSoonPlain")}
+          </AppText>
+          <View
+            style={{
+              flexDirection: isDesktop ? "row" : "column",
+              gap: isDesktop ? spacing.lg : spacing.md,
+            }}
+          >
+            <ComingCard
+              art={ART.cardLetters}
+              title={t("letterChallenge")}
+              line={t("letterChallengeLine")}
+            />
+            <ComingCard art={ART.cardTrivia} title={t("trivia")} line={t("triviaLine")} />
+          </View>
+        </View>
       </View>
     </Screen>
   );
 }
 
-function ComingRow({
+// One playable game: art on one side, what it is on the other, and the play
+// action at the end. The whole card is the action, so the pill is its look and
+// not a second target.
+function LibraryCard({
   art,
+  aspect,
   title,
   desc,
-  icon,
+  players,
+  length,
+  isDesktop,
+  onPlay,
 }: {
   art: number;
+  aspect: number;
   title: string;
   desc: string;
-  icon: Parameters<typeof Icon>[0]["name"];
+  players: string;
+  length: string;
+  isDesktop: boolean;
+  onPlay: () => void;
 }) {
   const { t } = useLanguage();
+  const { colors, isDark } = useTheme();
 
   return (
-    <Card padded={false} style={{ overflow: "hidden" }}>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <Image
-          source={art}
-          style={{ width: 96, height: 96 }}
-          resizeMode='cover'
-          accessibilityLabel={title}
-        />
-        <View style={{ flex: 1, padding: spacing.md, gap: spacing.xs }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
-            <Icon name={icon} size={16} tone='muted' />
-            <Badge label={t("soon")} tone='muted' />
+    <Pressable
+      accessibilityRole='button'
+      accessibilityLabel={`${t("playNow")} ${title}`}
+      onPress={onPlay}
+      style={(state) => {
+        const web = state as WebPressState;
+        const hovered = Platform.OS === "web" && web.hovered;
+        const focused = Platform.OS === "web" && web.focused;
+        return {
+          flexDirection: isDesktop ? "row" : "column",
+          alignItems: isDesktop ? "center" : "stretch",
+          gap: spacing.md,
+          padding: spacing.md,
+          borderRadius: radius.lg,
+          borderWidth: 1,
+          borderColor: focused || hovered ? colors.primary : colors.outlineVariant,
+          backgroundColor: colors.containerLowest,
+          ...elevation.raised(isDark),
+        };
+      }}
+    >
+      <Image
+        source={art}
+        style={
+          isDesktop
+            ? { width: 256, aspectRatio: aspect, borderRadius: radius.md }
+            : { width: "100%", aspectRatio: aspect, borderRadius: radius.md }
+        }
+        resizeMode='cover'
+        accessibilityLabel={title}
+      />
+
+      <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
+        <AppText variant='titleLg'>{title}</AppText>
+        <AppText variant='bodyMd' tone='muted' numberOfLines={2}>
+          {desc}
+        </AppText>
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: spacing.sm,
+            marginTop: 2,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Icon name='group' size={16} tone='muted' />
+            <AppText variant='labelMd' tone='muted'>
+              {players}
+            </AppText>
           </View>
-          <AppText variant='titleMd'>{title}</AppText>
-          <AppText variant='bodyMd' tone='muted' numberOfLines={2}>
-            {desc}
+          <AppText variant='labelMd' tone='muted'>
+            •
           </AppText>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Icon name='timer' size={16} tone='muted' />
+            <AppText variant='labelMd' tone='muted'>
+              {length}
+            </AppText>
+          </View>
         </View>
       </View>
-    </Card>
+
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 6,
+          height: 44,
+          minWidth: 128,
+          paddingHorizontal: spacing.lg,
+          borderRadius: radius.md,
+          backgroundColor: colors.primary,
+        }}
+      >
+        <AppText variant='labelLg' tone='onPrimary'>
+          {t("playNow")}
+        </AppText>
+        <Icon name='play-arrow' size={20} tone='onPrimary' />
+      </View>
+    </Pressable>
+  );
+}
+
+function ComingCard({ art, title, line }: { art: number; title: string; line: string }) {
+  const { colors } = useTheme();
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+        padding: spacing.md,
+        borderRadius: radius.lg,
+        borderWidth: 1,
+        borderColor: colors.outlineVariant,
+        backgroundColor: colors.containerLow,
+      }}
+    >
+      <Image
+        source={art}
+        style={{ width: 96, aspectRatio: 4 / 3, borderRadius: radius.md }}
+        resizeMode='cover'
+      />
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <AppText variant='titleMd'>{title}</AppText>
+        <AppText variant='bodyMd' tone='muted'>
+          {line}
+        </AppText>
+      </View>
+    </View>
   );
 }
