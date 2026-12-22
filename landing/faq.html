@@ -52,9 +52,6 @@
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="btn btn-primary header-play-mobile only-mobile" href="/play" aria-label="العب الآن" data-en-aria="Play now">
-      <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-play"/></svg>
-    </a>
     <a class="brand" href="/" aria-label="العبها!">
       <span class="brand-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
       <span class="brand-text">
@@ -69,7 +66,13 @@
         <svg class="icon i-sun" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg>
       </button>
       <button class="lang-btn" id="lang-toggle" type="button" aria-label="تغيير اللغة إلى الإنجليزية">EN</button>
-      <a class="btn btn-primary btn-header only-desktop" href="/play" data-en="Play now">العب الآن</a>
+      <a class="signin-pill only-desktop" href="/login" aria-label="تسجيل الدخول" data-en-aria="Sign in">
+        <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-person-fill"/></svg>
+        <span data-en="Sign in">تسجيل الدخول</span>
+      </a>
+      <a class="signin-circle only-mobile" href="/login" aria-label="تسجيل الدخول" data-en-aria="Sign in">
+        <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-person-fill"/></svg>
+      </a>
       <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="القائمة" data-en-aria="Menu">
         <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-menu"/></svg>
       </button>

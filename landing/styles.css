@@ -498,6 +498,11 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
    Same tokens, same components; nothing here invents a colour.
    ========================================================================== */
 
+/* ==========================================================================
+   Four-page site: the parts the single-page landing did not need.
+   Same tokens, same components; nothing here invents a colour.
+   ========================================================================== */
+
 /* ---------- header: page nav ---------- */
 .nav-desktop { display: none; }
 .menu-btn { display: grid; }
@@ -970,3 +975,39 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   .nav-desktop a { gap: 6px; }
   .nav-desktop a .icon { font-size: 16px; }
 }
+
+/* ---------- round 8: the header's way in, the app's own sign-in pill ---------- */
+
+/* The app keeps a sign-in pill in the bar where a visitor's account would sit:
+   40 high, fully rounded, one outlineVariant edge on containerLow, a person
+   glyph in primary and the label at 14/20 in Cairo 600. */
+.signin-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  color: var(--text);
+  font-size: 14px; line-height: 20px; font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  flex: none;
+}
+.signin-pill .icon { width: 18px; height: 18px; color: var(--primary); }
+.signin-pill:hover { border-color: var(--primary); }
+
+/* On the phone the bar already carries the menu button, the theme switch and
+   the language switch beside the brand, so the way in takes the app's round
+   control footprint there rather than the full pill. */
+.signin-circle {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  color: var(--primary);
+  text-decoration: none;
+  flex: none;
+}
+.signin-circle .icon { width: 20px; height: 20px; }
+.signin-circle:hover { border-color: var(--primary); }
