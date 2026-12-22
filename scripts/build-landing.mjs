@@ -2,7 +2,7 @@
 // its own routes. Expo exports a single-page shell to dist/index.html, so after
 // the export the shell moves to dist/app.html and the landing page takes its
 // place at dist/index.html. vercel.json sends every other path to /app.html.
-import { copyFileSync, existsSync, renameSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, renameSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -27,5 +27,9 @@ if (existsSync(join(dist, "app.html"))) {
 
 renameSync(shell, join(dist, "app.html"));
 copyFileSync(landing, shell);
+
+// The landing page's own images, at the paths it asks for.
+const images = join(root, "landing", "img");
+if (existsSync(images)) cpSync(images, join(dist, "img"), { recursive: true });
 
 console.log("build-landing: landing page at /, app shell at /app.html");

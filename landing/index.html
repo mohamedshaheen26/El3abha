@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>العبها! — ألعاب اللمة أونلاين مع أصحابك</title>
 <meta name="description" content="أتوبيس كومبليت وارسم وخمّن في تطبيق واحد خفيف. اعمل غرفة بكود، ابعته للشلة، والعبوا أونلاين من الأندرويد أو من المتصفح.">
-<meta name="theme-color" content="#FFF7FA">
+<meta name="theme-color" content="#0F1115">
 <meta property="og:title" content="العبها! — ألعاب اللمة أونلاين مع أصحابك">
 <meta property="og:description" content="أتوبيس كومبليت وارسم وخمّن في تطبيق واحد خفيف. اعمل غرفة بكود وابدأوا التحدي فوراً.">
 <meta property="og:type" content="website">
@@ -21,7 +21,7 @@
   var root = document.documentElement;
   var theme = null;
   try { theme = localStorage.getItem("theme"); } catch (e) {}
-  if (theme !== "light" && theme !== "dark") theme = "light";
+  if (theme !== "light" && theme !== "dark") theme = "dark";
   root.className = theme === "dark" ? "dark" : "";
   var lang = null;
   try { lang = localStorage.getItem("language"); } catch (e) {}
@@ -280,6 +280,9 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .ph .icon { font-size: 24px; color: var(--accent); }
 .ph-label { font-size: 12px; line-height: 16px; font-weight: 600; }
 .ph-16x9 { aspect-ratio: 16 / 9; border-radius: var(--r-md); }
+/* The real cover art from the app, at its own ratio so nothing is cropped. */
+.cover { border-radius: var(--r-md); overflow: hidden; background: var(--tint); line-height: 0; }
+.cover img { display: block; width: 100%; height: auto; }
 .ph-video { aspect-ratio: 16 / 9; border-radius: var(--r-lg); }
 
 /* ---------- sections ---------- */
@@ -312,7 +315,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   transition: box-shadow 160ms ease;
 }
 .game-card:hover { box-shadow: var(--shadow-md); }
-.game-body { display: flex; flex-direction: column; gap: 12px; }
+.game-body { display: flex; flex-direction: column; gap: 12px; flex: 1; }
 .game-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .game-title-row h3 { font-size: 20px; line-height: 28px; font-weight: 700; }
 .game-desc { color: var(--muted); font-size: 14px; line-height: 22px; }
@@ -654,9 +657,8 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
     <div class="games-list">
       <article class="game-card">
         <div class="game-body">
-          <div class="ph ph-16x9">
-            <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
-            <span class="ph-label" data-en="Autobees Complete cover art">غلاف لعبة أتوبيس كومبليت</span>
+          <div class="cover">
+            <img src="/img/bus-cover.jpg" width="512" height="286" loading="lazy" decoding="async" alt="أتوبيس كومبليت: أتوبيس مليان لاعبين وحواليه حروف" data-en-alt="Autobees Complete: a bus full of players surrounded by letter tiles">
           </div>
           <div class="game-title-row">
             <h3 data-en="Autobees Complete">أتوبيس كومبليت</h3>
@@ -672,9 +674,8 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 
       <article class="game-card">
         <div class="game-body">
-          <div class="ph ph-16x9">
-            <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
-            <span class="ph-label" data-en="Draw &amp; Guess cover art">غلاف لعبة ارسم وخمّن</span>
+          <div class="cover">
+            <img src="/img/draw-cover.png" width="512" height="382" loading="lazy" decoding="async" alt="ارسم وخمّن: أدوات رسم على ورقة" data-en-alt="Draw &amp; Guess: drawing tools on a sheet of paper">
           </div>
           <div class="game-title-row">
             <h3 data-en="Draw &amp; Guess">ارسم وخمّن</h3>
@@ -829,6 +830,9 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   Array.prototype.forEach.call(document.querySelectorAll("[data-en-aria]"), function (el) {
     el.setAttribute("data-aria-ar", el.getAttribute("aria-label") || "");
   });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-en-alt]"), function (el) {
+    el.setAttribute("data-alt-ar", el.getAttribute("alt") || "");
+  });
 
   var TITLE = {
     ar: "العبها! — ألعاب اللمة أونلاين مع أصحابك",
@@ -852,6 +856,9 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-en-aria]"), function (el) {
       el.setAttribute("aria-label", en ? el.getAttribute("data-en-aria") : el.getAttribute("data-aria-ar"));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-en-alt]"), function (el) {
+      el.setAttribute("alt", en ? el.getAttribute("data-en-alt") : el.getAttribute("data-alt-ar"));
     });
     document.title = en ? TITLE.en : TITLE.ar;
     langBtn.textContent = en ? "عربي" : "EN";
