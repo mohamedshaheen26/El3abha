@@ -85,110 +85,121 @@ export function AppHeaderView({
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: compact ? spacing.sm : 12,
-        // The phone bar is the same height as every other phone header, so the
-        // brand bar and the round's bar do not jump when the page changes.
-        minHeight: isDesktop ? undefined : HEADER_HEIGHT,
-        paddingHorizontal: isDesktop ? spacing.xl : spacing.md,
-        paddingVertical: isDesktop ? spacing.md : spacing.sm,
         borderBottomWidth: 1,
         borderBottomColor: colors.outlineVariant,
         backgroundColor: colors.containerLowest,
       }}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <LogoBadge size={40} />
-        <View>
-          <AppText variant='titleLg' numberOfLines={1}>
-            {t("appName")}
-          </AppText>
-          {showTagline ? (
-            <AppText variant='labelSm' tone='muted' numberOfLines={1}>
-              {`${t("tagline")} • ${t("appNameLatin")}`}
-            </AppText>
-          ) : null}
-        </View>
-      </View>
-
-      <View style={{ flex: 1, minWidth: spacing.sm }} />
-
-      {isDesktop ? <DesktopNav onNavigate={onNavigate} /> : null}
-
-      {isDesktop ? <View style={{ flex: 1, minWidth: spacing.sm }} /> : null}
-
       <View
         style={{
+          // The bar's surface runs the full window, and its row sits inside the
+          // same 1280 column as the rest of the app's bars, so the brand and the
+          // controls do not drift out to the window's edges on a wide screen.
+          width: "100%",
+          maxWidth: 1280,
+          alignSelf: "center",
           flexDirection: "row",
           alignItems: "center",
           gap: compact ? spacing.sm : 12,
+          // The phone bar is the same height as every other phone header, so the
+          // brand bar and the round's bar do not jump when the page changes.
+          minHeight: isDesktop ? undefined : HEADER_HEIGHT,
+          paddingHorizontal: isDesktop ? spacing.lg : spacing.md,
+          paddingVertical: isDesktop ? spacing.md : spacing.sm,
         }}
       >
-        {isDesktop && signedIn ? (
-          <JoinInline
-            code={code}
-            joining={joining}
-            onChangeCode={onChangeCode}
-            onJoin={onJoin}
-            onClearError={onClearError}
-            disabled={inRoom}
-          />
-        ) : null}
-        {isDesktop && signedIn ? <CreateRoomPill onPress={onCreateRoom} disabled={inRoom} /> : null}
-
-        {/* The phone bar carries the player and nothing else while there is a
-            player: their switches live on the account page. A visitor has no
-            account page, so the two switches ride in the bar instead. */}
-        {isDesktop || !signedIn ? (
-          <HeaderCircle
-            icon={isDark ? "light-mode" : "dark-mode"}
-            label='theme'
-            onPress={onToggleTheme}
-          />
-        ) : null}
-
-        {isDesktop || !signedIn ? (
-          <LangCircle label={languageLabel} onPress={onToggleLanguage} />
-        ) : null}
-
-        {isDesktop ? (
-          signedIn ? (
-            <PlayerMenu
-              playerName={playerName}
-              avatarKey={avatarKey}
-              showName={showPlayerName}
-              onOpenProfile={onOpenProfile}
-              onSignOut={onSignOut}
-            />
-          ) : (
-            <SignInPill onPress={() => router.push("/(auth)/login")} />
-          )
-        ) : signedIn ? (
-          // The phone has no menu: the player is a straight way into the account
-          // page, so no chevron that would promise one.
-          <Pressable
-            accessibilityRole='button'
-            accessibilityLabel={playerName}
-            onPress={onOpenProfile}
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: spacing.xs,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: 4,
-              borderRadius: radius.full,
-              backgroundColor: colors.container,
-            }}
-          >
-            <Avatar avatarKey={avatarKey} size={28} />
-            <AppText variant='labelMd' numberOfLines={1} style={{ maxWidth: 90 }}>
-              {playerName}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <LogoBadge size={40} />
+          <View>
+            <AppText variant='titleLg' numberOfLines={1}>
+              {t("appName")}
             </AppText>
-          </Pressable>
-        ) : (
-          <SignInPill compact onPress={() => router.push("/(auth)/login")} />
-        )}
+            {showTagline ? (
+              <AppText variant='labelSm' tone='muted' numberOfLines={1}>
+                {`${t("tagline")} • ${t("appNameLatin")}`}
+              </AppText>
+            ) : null}
+          </View>
+        </View>
+
+        <View style={{ flex: 1, minWidth: spacing.sm }} />
+
+        {isDesktop ? <DesktopNav onNavigate={onNavigate} /> : null}
+
+        {isDesktop ? <View style={{ flex: 1, minWidth: spacing.sm }} /> : null}
+
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: compact ? spacing.sm : 12,
+          }}
+        >
+          {isDesktop && signedIn ? (
+            <JoinInline
+              code={code}
+              joining={joining}
+              onChangeCode={onChangeCode}
+              onJoin={onJoin}
+              onClearError={onClearError}
+              disabled={inRoom}
+            />
+          ) : null}
+          {isDesktop && signedIn ? <CreateRoomPill onPress={onCreateRoom} disabled={inRoom} /> : null}
+
+          {/* The phone bar carries the player and nothing else while there is a
+              player: their switches live on the account page. A visitor has no
+              account page, so the two switches ride in the bar instead. */}
+          {isDesktop || !signedIn ? (
+            <HeaderCircle
+              icon={isDark ? "light-mode" : "dark-mode"}
+              label='theme'
+              onPress={onToggleTheme}
+            />
+          ) : null}
+
+          {isDesktop || !signedIn ? (
+            <LangCircle label={languageLabel} onPress={onToggleLanguage} />
+          ) : null}
+
+          {isDesktop ? (
+            signedIn ? (
+              <PlayerMenu
+                playerName={playerName}
+                avatarKey={avatarKey}
+                showName={showPlayerName}
+                onOpenProfile={onOpenProfile}
+                onSignOut={onSignOut}
+              />
+            ) : (
+              <SignInPill onPress={() => router.push("/(auth)/login")} />
+            )
+          ) : signedIn ? (
+            // The phone has no menu: the player is a straight way into the account
+            // page, so no chevron that would promise one.
+            <Pressable
+              accessibilityRole='button'
+              accessibilityLabel={playerName}
+              onPress={onOpenProfile}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: spacing.xs,
+                paddingHorizontal: spacing.sm,
+                paddingVertical: 4,
+                borderRadius: radius.full,
+                backgroundColor: colors.container,
+              }}
+            >
+              <Avatar avatarKey={avatarKey} size={28} />
+              <AppText variant='labelMd' numberOfLines={1} style={{ maxWidth: 90 }}>
+                {playerName}
+              </AppText>
+            </Pressable>
+          ) : (
+            <SignInPill compact onPress={() => router.push("/(auth)/login")} />
+          )}
+        </View>
       </View>
     </View>
   );
