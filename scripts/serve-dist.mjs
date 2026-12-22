@@ -7,8 +7,9 @@
 //
 //   npm run preview:web
 //
-// An existing file wins, "/" is the landing page, and every other path is the
-// app shell, which is what vercel.json does.
+// An existing file wins, "/" is the landing home page, "/games", "/download" and
+// "/faq" are the other three landing pages, and every other path is the app
+// shell, which is what vercel.json does.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -30,6 +31,9 @@ const types = {
   ".woff2": "font/woff2",
 };
 
+// The clean URLs the deployment serves, mapped to the files that hold them.
+const PAGES = { "/games": "/games.html", "/download": "/download.html", "/faq": "/faq.html" };
+
 async function fileAt(pathname) {
   const clean = normalize(pathname).replace(/^(\.\.[/\\])+/, "");
   const full = join(dist, clean);
@@ -43,8 +47,10 @@ async function fileAt(pathname) {
 }
 
 createServer(async (req, res) => {
-  const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-  const file = (await fileAt(pathname === "/" ? "/index.html" : pathname)) || join(dist, "app.html");
+  let pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  if (pathname.length > 1 && pathname.endsWith("/")) pathname = pathname.slice(0, -1);
+  const target = pathname === "/" ? "/index.html" : PAGES[pathname] || pathname;
+  const file = (await fileAt(target)) || join(dist, "app.html");
 
   try {
     const body = await readFile(file);

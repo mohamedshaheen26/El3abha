@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-title-ar="التحميل — العبها!" data-title-en="Download — El3abha!">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التحميل — العبها!</title>
+<meta name="description" content="نزّل تطبيق العبها! على أندرويد بملف APK مباشر، أو العب من المتصفح من غير تحميل.">
+<meta name="theme-color" content="#0F1115">
+<meta property="og:title" content="التحميل — العبها!">
+<meta property="og:description" content="نزّل تطبيق العبها! على أندرويد بملف APK مباشر، أو العب من المتصفح من غير تحميل.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+// Runs before the first paint: the saved theme and language are applied with no
+// flash of the wrong colours, and a player who already has a session gets the
+// play button in the hero instead of the download one.
+(function () {
+  var root = document.documentElement;
+  var theme = null;
+  try { theme = localStorage.getItem("theme"); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") theme = "dark";
+  root.className = theme === "dark" ? "dark" : "";
+  var lang = null;
+  try { lang = localStorage.getItem("language"); } catch (e) {}
+  if (lang !== "ar" && lang !== "en") lang = "ar";
+  root.lang = lang;
+  root.dir = lang === "ar" ? "rtl" : "ltr";
+  root.setAttribute("data-lang", lang);
+
+  // A saved session only changes the hero: the page is the same for everyone,
+  // and a player who is already inside gets "play now" where a visitor gets the
+  // download button. The landing pages are never taken away from anyone.
+  try {
+    var now = Math.floor(Date.now() / 1000);
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (!key || key.indexOf("sb-") !== 0 || key.slice(-11) !== "-auth-token") continue;
+      var session = JSON.parse(localStorage.getItem(key) || "null");
+      if (session && session.access_token && (!session.expires_at || session.expires_at - 60 > now)) {
+        root.setAttribute("data-signed-in", "1");
+        break;
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="btn btn-primary header-play-mobile only-mobile" href="/play" aria-label="العب الآن" data-en-aria="Play now">
+      <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-play"/></svg>
+    </a>
+    <a class="brand" href="/" aria-label="العبها!">
+      <span class="brand-mark"><svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
+      <span class="brand-name" data-en="El3abha!">العبها!</span>
+    </a>
+    <nav class="nav-desktop" aria-label="التنقل الرئيسي" data-en-aria="Main navigation"><a href="/" data-en="Home">الرئيسية</a><a href="/games" data-en="Games">الألعاب</a><a href="/download" aria-current="page" data-en="Download">التحميل</a><a href="/faq" data-en="FAQ">الأسئلة الشائعة</a></nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع الليلي" data-en-aria="Switch between light and dark">
+        <svg class="icon i-moon" aria-hidden="true"><use href="/icons.svg#i-moon"/></svg>
+        <svg class="icon i-sun" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg>
+      </button>
+      <button class="lang-btn" id="lang-toggle" type="button" aria-label="تغيير اللغة إلى الإنجليزية">EN</button>
+      <a class="btn btn-primary btn-header only-desktop" href="/play" data-en="Play now">العب الآن</a>
+      <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="القائمة" data-en-aria="Menu">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-menu" id="mobile-menu" hidden aria-label="التنقل الرئيسي" data-en-aria="Main navigation"><a href="/" data-en="Home">الرئيسية</a><a href="/games" data-en="Games">الألعاب</a><a href="/download" aria-current="page" data-en="Download">التحميل</a><a href="/faq" data-en="FAQ">الأسئلة الشائعة</a></nav>
+</header>
+<main>
+<section class="wrap">
+  <div class="dl-hero">
+    <div>
+      <div class="dl-chips">
+        <span class="chip chip-muted">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-android"/></svg>
+          <span data-en="APK • 98 MB">APK • ٩٨ ميجا</span>
+        </span>
+      </div>
+      <h1 data-en="Download the El3abha! app on Android">نزّل تطبيق العبها! على أندرويد</h1>
+      <p class="dl-lede" data-en="A direct APK download, light and fast. Open the app, make a room, and send the code to your friends in seconds.">التحميل المباشر بملف APK خفيف وسريع. افتح التطبيق، اعمل غرفة، وابعت الكود لأصحابك في ثواني.</p>
+
+      <div class="dl-actions">
+        <a class="btn btn-primary" href="https://github.com/mohamedshaheen26/El3abha/releases/download/apk-latest/el3abha.apk">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-download"/></svg>
+          <span data-en="Download the APK">حمّل APK</span>
+        </a>
+        <a class="btn btn-ghost" href="/play">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-globe"/></svg>
+          <span data-en="Play in the browser, no download">العب من المتصفح من غير تحميل</span>
+        </a>
+      </div>
+
+      <div class="dl-lines">
+        <p class="dl-line">
+          <svg class="icon ok" aria-hidden="true"><use href="/icons.svg#i-check"/></svg>
+          <span data-en="After you tap download, the file lands on your phone in seconds.">بعد ما تضغط حمّل APK، الملف بينزل على موبايلك في ثواني.</span>
+        </p>
+        <p class="dl-line">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-clock"/></svg>
+          <span data-en="The iPhone version is coming soon — iPhone players can play from the browser right now.">نسخة الآيفون قريباً — ومستخدمي الآيفون يقدروا يلعبوا دلوقتي من المتصفح.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="phone" aria-hidden="true">
+      <div class="phone-notch"></div>
+      <div class="phone-app">
+        <div class="phone-head">
+          <span class="phone-brand">
+            <span class="dot-mark"><svg class="icon icon-fill" style="font-size:12px"><use href="/icons.svg#i-gamepad-fill"/></svg></span>
+            <span>العبها!</span>
+          </span>
+          <span class="phone-pill">غرفة خاصة</span>
+        </div>
+        <div class="phone-card">
+          <div class="phone-thumb">
+            <img src="/img/bus-cover.jpg" width="512" height="286" alt="" decoding="async">
+          </div>
+          <h4>أتوبيس كومبليت</h4>
+          <span class="meta">٢-٨ لاعبين • غرفة خاصة</span>
+          <span class="phone-btn">اعمل غرفة</span>
+        </div>
+        <div class="phone-row">
+          <div class="phone-thumb-sm">
+            <img src="/img/draw-cover.webp" width="1536" height="1024" alt="" decoding="async">
+          </div>
+          <div>
+            <h4>ارسم وخمّن</h4>
+            <span class="meta">جاهزة للعب</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="install-title">
+  <div class="section-head">
+    <div>
+      <h2 id="install-title" data-en="How to install on Android">خطوات التثبيت على أندرويد</h2>
+    </div>
+  </div>
+
+  <div class="dl-steps">
+    <div class="dl-step">
+      <span class="step-num">١</span>
+      <h3 data-en="Download the APK file">نزّل ملف APK</h3>
+      <p data-en="Tap the download button above and give the file a few seconds to land on your phone.">اضغط على زر حمّل APK فوق واستنى ثواني لحد ما الملف ينزل على موبايلك.</p>
+    </div>
+    <div class="dl-step">
+      <span class="step-num">٢</span>
+      <h3 data-en="Allow the install">اسمح بالتثبيت</h3>
+      <p data-en="Open the file from your notifications and allow installing from the browser if the phone asks.">افتح الملف من الإشعارات ووافق على التثبيت من المتصفح لو الجهاز طلب منك.</p>
+    </div>
+    <div class="dl-step">
+      <span class="step-num">٣</span>
+      <h3 data-en="Open the app and play">افتح التطبيق والعب</h3>
+      <p data-en="Install it, open it, and make a new room or join with your friends' code.">ثبّت التطبيق، افتحه، واعمل غرفة جديدة أو ادخل بكود أصحابك.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span class="footer-brand">
+      <svg class="icon icon-fill" aria-hidden="true"><use href="/icons.svg#i-gamepad-fill"/></svg>
+      <span data-en="El3abha!">العبها! (El3abha)</span>
+    </span>
+  </div>
+</footer>
+<script src="/site.js"></script>
+</body>
+</html>
