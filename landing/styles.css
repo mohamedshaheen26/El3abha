@@ -193,11 +193,9 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .hero-actions { grid-area: actions; display: flex; flex-direction: column; gap: 10px; }
 
 /* On a phone the design drops the card around the screenshot and keeps the
-   placeholder on its own, with the badges left to the FAQ. */
+   placeholder on its own. The card holds nothing but the picture now that the
+   hero's chips are gone, so there is no row to space under it. */
 .hero-card { display: flex; flex-direction: column; }
-.hero-meta { display: none; }
-.hero-meta { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 4px; }
-.hero-meta-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -212,8 +210,6 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 .chip-success { background: var(--success-bg); color: var(--success-fg); }
 .chip-success .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--success-dot); }
 .chip-muted { background: var(--tint); color: var(--muted); border: 1px solid var(--line); }
-.chip-teal { background: var(--secondary-soft); color: var(--secondary); }
-.hero-platforms { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); direction: ltr; }
 
 /* ---------- image placeholders ---------- */
 .ph {
@@ -427,9 +423,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-md);
     padding: 16px;
-    gap: 16px;
   }
-  .hero-meta { display: flex; }
 
   .section { padding-block: 48px; }
   .section-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 16px; }
