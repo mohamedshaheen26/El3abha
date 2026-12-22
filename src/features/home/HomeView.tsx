@@ -1,11 +1,10 @@
-import { gameNameKey } from "@/lib/gameName";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Image, Pressable, TextInput, View } from "react-native";
 
 import { ART } from "@/constants/art";
 import { formatRoomCode } from "@/lib/roomCode";
-import { useCurrentRoom } from "@/lib/useCurrentRoom";
+import type { CurrentRoom } from "@/lib/useCurrentRoom";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme";
@@ -40,6 +39,10 @@ export type HomeViewProps = {
   onSignOut: () => void;
   notice?: string | null;
   onDismissNotice: () => void;
+  // The room this player is still on the roster of, read by the screen so the
+  // page and the question it opens share one answer.
+  currentRoom: CurrentRoom | null;
+  onRefreshRoom: () => void;
 };
 
 export function HomeView({
@@ -60,13 +63,15 @@ export function HomeView({
   onSignOut,
   notice,
   onDismissNotice,
+  currentRoom,
+  onRefreshRoom,
 }: HomeViewProps) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
   // A player who is already on a roster cannot open or join a second room, so
-  // the controls are held shut and the page says why instead of failing later.
-  const { room: currentRoom, reload: reloadRoom } = useCurrentRoom();
+  // the controls are held shut instead of failing later. The question about that
+  // room is the dialog the screen opens, not a line on this page.
   const inRoom = Boolean(currentRoom);
 
   return (
@@ -74,7 +79,7 @@ export function HomeView({
       scroll
       // The room this player is still in is the one thing on the page that can
       // have changed while it sat there, so a pull reads it again.
-      onRefresh={reloadRoom}
+      onRefresh={onRefreshRoom}
       contentStyle={{ paddingBottom: spacing.section }}
       bleedTop={
         <AppHeaderView
@@ -115,27 +120,6 @@ export function HomeView({
               <Pressable accessibilityRole='button' onPress={onDismissNotice}>
                 <AppText variant='labelSm' tone='primary'>
                   {t("dismiss")}
-                </AppText>
-              </Pressable>
-            </View>
-          </Card>
-        ) : null}
-
-        {inRoom && currentRoom ? (
-          <Card style={{ borderColor: colors.primary }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <Icon name='meeting-room' size={16} tone='accent' />
-              <AppText variant='labelMd' style={{ flex: 1 }}>
-                {t("inRoomNotice")}{currentRoom.gameType ? ` · ${t(gameNameKey(currentRoom.gameType))}` : ""}
-              </AppText>
-              <Pressable
-                accessibilityRole='button'
-                onPress={() =>
-                  router.push({ pathname: "/room/[id]", params: { id: currentRoom.id } })
-                }
-              >
-                <AppText variant='labelSm' tone='primary'>
-                  {t("backToRoom")}
                 </AppText>
               </Pressable>
             </View>
