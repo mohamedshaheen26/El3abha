@@ -22,6 +22,7 @@ import {
   reloadIntoCurrentBuild,
   subscribeFatalError,
 } from "@/lib/crashGuard";
+import { installFocusRing } from "@/lib/focusRing";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { LanguageProvider, useLanguage } from "@/providers/LanguageProvider";
 import { colors } from "@/theme";
@@ -32,6 +33,9 @@ import { ErrorBoundary } from "@/ui/ErrorBoundary";
 // Before anything renders: keep an uncaught error on screen instead of letting
 // React Native's fatal handler close a release build.
 installCrashGuard();
+// The web's own focus ring is a hard black box on text fields; this replaces it
+// with a quiet ring for the keyboard only.
+installFocusRing();
 
 export default function RootLayout() {
   const [cairoLoaded] = useCairo({

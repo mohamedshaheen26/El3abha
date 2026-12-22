@@ -248,7 +248,10 @@ function HomeGameCard({
         const hovered = Platform.OS === "web" && web.hovered;
         const focused = Platform.OS === "web" && web.focused;
         return {
-          flex: 1,
+          // The row of cards fills the wide window's height. On the phone the
+          // cards stack, and there they size to their own content: a flexed card
+          // with clipped overflow would cut the play button off at the bottom.
+          flex: isDesktop ? 1 : undefined,
           minWidth: 0,
           overflow: "hidden",
           borderRadius: radius.lg,
