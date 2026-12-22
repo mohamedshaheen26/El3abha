@@ -160,7 +160,7 @@ html.dark .i-dark-mode { display: none; }
   text-align: center;
 }
 .btn .icon { font-size: 19px; }
-.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-md); }
+.btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-sm); }
 .btn-primary:hover { background: var(--primary-hover); }
 .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--dash-line); box-shadow: var(--shadow-sm); }
 .btn-ghost:hover { background: var(--tint); }
@@ -1111,3 +1111,19 @@ html.dark { --link-hover: var(--accent); }
 :root { --tint-high: #EEE6E9; }   /* containerHigh */
 html.dark { --tint-high: #2E3440; } /* containerHigh */
 .icon-btn:hover { background: var(--tint-high); }
+
+/* ---------- round 13: the section links read as text until the pointer is on them ---------- */
+
+/* "See all" and "Learn more" sit in the page's own text colour at rest, so they
+   read as part of the sentence around them, and only the hover brings the
+   brand's colour in. In dark that is the accent text, the same link colour the
+   rest of the page hovers to; in light it is the primary. */
+.section-link, .mini-more { color: var(--text); }
+.section-link:hover, .mini-more:hover { color: var(--link-hover); }
+
+/* ---------- round 14: every primary button carries the page's small shadow ---------- */
+
+/* The filled button used to sit on the medium shadow, which read as a heavy drop
+   under a single button on a dark band. Every primary button now takes the same
+   small shadow the ghost one uses, from the one .btn-primary rule above, so the
+   download button, the closing bands and the play button cannot drift apart. */
