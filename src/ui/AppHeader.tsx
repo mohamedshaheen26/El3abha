@@ -1,6 +1,13 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, TextInput, useWindowDimensions, View } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
 
 import { useJoinRoom } from "@/features/joinRoom/useJoinRoom";
 import { useAvatar } from "@/lib/avatar";
@@ -233,6 +240,20 @@ export function AppHeader({
   );
 }
 
+// The bar's controls answer the pointer on the web by lifting their surface one
+// step up the app's own container scale, which is the same move the quiet button
+// makes while it is pressed. A phone has no pointer, so its touch behaviour is
+// left exactly as it was.
+type PressState = { pressed: boolean; hovered?: boolean };
+
+function surfaceOnHover(
+  state: PressState,
+  resting: string,
+  raised: string,
+): string {
+  return Platform.OS === "web" && state.hovered ? raised : resting;
+}
+
 // A round icon button in the bar, on the bar's own surface.
 function HeaderCircle({
   icon,
@@ -250,14 +271,18 @@ function HeaderCircle({
       accessibilityRole='button'
       accessibilityLabel={label}
       onPress={onPress}
-      style={{
+      style={(state) => ({
         width: 40,
         height: 40,
         borderRadius: radius.full,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: colors.container,
-      }}
+        backgroundColor: surfaceOnHover(
+          state as PressState,
+          colors.container,
+          colors.containerHigh,
+        ),
+      })}
     >
       <Icon name={icon} size={20} />
     </Pressable>
@@ -273,16 +298,20 @@ function LangCircle({ label, onPress }: { label: string; onPress: () => void }) 
       accessibilityRole='button'
       accessibilityLabel={label}
       onPress={onPress}
-      style={{
+      style={(state) => ({
         width: 40,
         height: 40,
         borderRadius: radius.full,
         borderWidth: 1,
         borderColor: colors.outlineVariant,
-        backgroundColor: colors.containerLowest,
+        backgroundColor: surfaceOnHover(
+          state as PressState,
+          colors.containerLowest,
+          colors.containerLow,
+        ),
         alignItems: "center",
         justifyContent: "center",
-      }}
+      })}
     >
       <AppText variant='labelMd'>{label}</AppText>
     </Pressable>
@@ -421,7 +450,7 @@ function SignInPill({ onPress, compact }: { onPress: () => void; compact?: boole
       accessibilityRole='button'
       accessibilityLabel={t("signIn")}
       onPress={onPress}
-      style={{
+      style={(state) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
@@ -430,8 +459,12 @@ function SignInPill({ onPress, compact }: { onPress: () => void; compact?: boole
         borderRadius: radius.full,
         borderWidth: 1,
         borderColor: colors.outlineVariant,
-        backgroundColor: colors.containerLow,
-      }}
+        backgroundColor: surfaceOnHover(
+          state as PressState,
+          colors.containerLow,
+          colors.container,
+        ),
+      })}
     >
       <Icon name='person' size={18} tone='primary' />
       <AppText variant='labelLg' numberOfLines={1}>
