@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Modal, Pressable, View } from "react-native";
 
 import { useLanguage } from "@/providers/LanguageProvider";
-import { radius, spacing } from "@/theme";
+import { elevation, radius, spacing } from "@/theme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
 import { Avatar } from "@/ui/Avatar";
@@ -25,7 +25,7 @@ export function PlayerMenu({
   onSignOut: () => void;
 }) {
   const { t, language } = useLanguage();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);
@@ -67,11 +67,7 @@ export function PlayerMenu({
                 borderWidth: 1,
                 borderColor: colors.outlineVariant,
                 backgroundColor: colors.containerLowest,
-                shadowColor: "#000000",
-                shadowOpacity: 0.18,
-                shadowRadius: 18,
-                shadowOffset: { width: 0, height: 8 },
-                elevation: 8,
+                ...elevation.raised(isDark),
               }}
             >
               <Pressable
