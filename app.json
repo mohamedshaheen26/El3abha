@@ -23,6 +23,9 @@
     "android": {
       "package": "com.example.el3abha",
       "versionCode": 1,
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES"
+      ],
       "intentFilters": [
         {
           "action": "VIEW",
