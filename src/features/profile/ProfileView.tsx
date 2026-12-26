@@ -1,6 +1,6 @@
 import { gameNameKey } from "@/lib/gameName";
 import { useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { Pressable, Switch, TextInput, View } from "react-native";
 
 import { matchesWord, roundsWord } from "@/lib/plural";
 import { useLanguage } from "@/providers/LanguageProvider";
@@ -12,6 +12,8 @@ import { AppHeader } from "@/ui/AppHeader";
 import { AppText } from "@/ui/AppText";
 import { Avatar, AVATARS } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
+import { playSound } from "@/lib/audio";
+import { useAudioSettings } from "@/providers/AudioProvider";
 import { Card } from "@/ui/Card";
 import { Badge } from "@/ui/Chip";
 import { Icon, type IconName } from "@/ui/Icon";
@@ -79,6 +81,7 @@ export function ProfileView({
   onOpenMatch,
   onRefresh,
 }: ProfileViewProps) {
+  const { effectsOn, musicOn, setEffectsOn, setMusicOn } = useAudioSettings();
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
@@ -361,6 +364,29 @@ export function ProfileView({
           </View>
         </View>
 
+        {/* Sound is the player's own: two switches, kept on this phone, and
+            each one takes hold the moment it is tapped. */}
+        <Card style={{ gap: spacing.md }}>
+          <AppText variant='titleMd'>{t("soundTitle")}</AppText>
+          <SoundSwitch
+            label={t("soundEffects")}
+            hint={t("soundEffectsHint")}
+            value={effectsOn}
+            onChange={(on) => {
+              setEffectsOn(on);
+              // He hears the switch work: the tap is the first sound on and the
+              // last one off.
+              if (on) playSound("tap");
+            }}
+          />
+          <SoundSwitch
+            label={t("soundMusic")}
+            hint={t("soundMusicHint")}
+            value={musicOn}
+            onChange={setMusicOn}
+          />
+        </Card>
+
         {/* The phone has no player menu, so the way out of the account stays
             here; on the web it is in the menu under the avatar. */}
         {isDesktop || !onSignOut ? null : (
@@ -449,4 +475,37 @@ function formatDate(value: string) {
   if (Number.isNaN(date.getTime())) return "";
 
   return date.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
+}
+
+// One row of the sound card: the words on one side, the switch on the other.
+function SoundSwitch({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <AppText variant='labelLg'>{label}</AppText>
+        <AppText variant='labelMd' tone='muted'>
+          {hint}
+        </AppText>
+      </View>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ false: colors.outlineVariant, true: colors.primary }}
+        thumbColor={colors.onPrimary}
+      />
+    </View>
+  );
 }

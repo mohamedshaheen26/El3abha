@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import Svg, { Ellipse, Path, Polygon, Rect } from "react-native-svg";
 
+import { playSound } from "@/lib/audio";
 import { defaultAvatarKey } from "@/lib/avatar";
 import { letterCount } from "@/lib/wordLetters";
 import { Avatar } from "@/ui/Avatar";
@@ -152,6 +153,45 @@ export function DrawView(props: DrawViewProps) {
   const isDesktop = useIsDesktop();
   useErrorToast(props.error);
   const [pen, setPen] = useState(PEN_COLORS[0]);
+
+  // The round's own sounds, read off the state the screen already has: a guess
+  // that lands, the last five seconds, the clock running out, the word and the
+  // winner. The debounce in the audio module keeps a burst of guesses from
+  // stacking, so this can stay as plain as it is.
+  const heardRef = useRef({ guesses: 0, remaining: 0, phase: state.phase });
+
+  useEffect(() => {
+    const heard = heardRef.current;
+    const guesses = state.guesses.length;
+
+    if (guesses > heard.guesses) {
+      const latest = state.guesses[guesses - 1];
+
+      if (latest?.result === "correct") playSound("correct");
+      else playSound("wrong");
+    }
+
+    if (
+      state.phase === "drawing" &&
+      remaining <= 5 &&
+      remaining > 0 &&
+      remaining !== heard.remaining
+    ) {
+      playSound("tick");
+    }
+
+    if (state.phase === "drawing" && heard.remaining > 0 && remaining <= 0) {
+      playSound("timeUp");
+    }
+
+    if (state.phase === "ended" && heard.phase !== "ended") {
+      playSound("reveal");
+
+      if (state.winners?.length) playSound("roundWin");
+    }
+
+    heardRef.current = { guesses, remaining, phase: state.phase };
+  }, [state.guesses, state.phase, state.winners, remaining]);
 
   const choosing = state.phase === "choosing";
   const ended = state.phase === "ended";
