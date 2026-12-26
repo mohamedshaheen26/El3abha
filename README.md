@@ -5,7 +5,7 @@ the web, and the room, the rounds and the scores live in Supabase, so everyone i
 the room plays the same round in real time. Arabic-first, with an English toggle.
 
 - Site (landing pages, web app and the Android download):
-  https://yalla-nel3ab-starter.vercel.app
+  https://el3abha-eg.vercel.app
 - Android APK: the fixed `apk-latest` release,
   https://github.com/mohamedshaheen26/El3abha/releases/tag/apk-latest
 
@@ -76,7 +76,7 @@ Two more cards sit in the library as «قريباً»: تحدي الحروف and
    EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    EXPO_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
    # optional: the site the invite links and the update card point at
-   EXPO_PUBLIC_SITE_URL=https://yalla-nel3ab-starter.vercel.app
+   EXPO_PUBLIC_SITE_URL=https://el3abha-eg.vercel.app
    ```
 
    Both Supabase values are public client values. Never put a `service_role` or
