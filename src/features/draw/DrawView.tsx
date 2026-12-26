@@ -58,6 +58,12 @@ const clock = (seconds: number) =>
 // The design draws on white paper in both themes, so the pen starts dark and the
 // paper never follows the palette.
 const PAPER = "#FFFFFF";
+// Over the drawing, the ended round's reveal still lets the drawing show through.
+// Its text is the light palette's ink: the paper is white in both themes, so the
+// theme's own onSurface would be white on white in the dark one.
+const REVEAL_SCRIM = "rgba(255,255,255,0.9)";
+const REVEAL_INK = "#1E1B1D";
+const REVEAL_INK_MUTED = "#584143";
 // The brush's three widths, thin to thick, and the dot the toolbar shows for
 // each. The phone gets the same three as the desktop, in the same order.
 const PEN_WIDTHS = [3, 6, 12];
@@ -139,13 +145,8 @@ export function DrawView(props: DrawViewProps) {
   const players = (
     <Players state={state} avatarKeys={props.avatarKeys} desktop={isDesktop} />
   );
-  const result = ended ? (
-    state.match_over ? (
-      <MatchResult state={state} />
-    ) : (
-      <RoundResult state={state} />
-    )
-  ) : null;
+  const result =
+    ended && state.match_over ? <MatchResult state={state} /> : null;
   const guesses = <GuessesCard {...props} desktop={isDesktop} />;
 
   return (
@@ -643,6 +644,25 @@ function CanvasCard({
               />
             ))}
           </Svg>
+        ) : null}
+
+        {state.phase === "ended" && !state.match_over ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: spacing.md,
+              backgroundColor: REVEAL_SCRIM,
+            }}
+          >
+            <RoundReveal state={state} />
+          </View>
         ) : null}
       </View>
 
@@ -1507,43 +1527,39 @@ function WaitingSheet({
   );
 }
 
-// The round is over and the match goes on: the word, everyone who got it, and
-// the beat before the next drawing starts itself. A round pays every guesser,
-// so the card lists them in the order they guessed rather than naming one.
-function RoundResult({ state }: { state: DrawRoundState }) {
+// The round is over and the match goes on: the word, and who draws next. It sits
+// over the drawing itself, so it takes no card of its own in the side column.
+// Who guessed is in the guesses panel already, so the reveal names nobody and
+// repeats no points, however many players got the word this round.
+function RoundReveal({ state }: { state: DrawRoundState }) {
   const { t } = useLanguage();
-  const { colors } = useTheme();
+  const next = state.next_drawer?.name;
   // A state read before the multi-guesser migration has no `winners`, only the
-  // one `winner`; fall back to it rather than showing an empty card.
+  // one `winner`; either way it only answers "did anybody get it".
   const winners = state.winners ?? (state.winner ? [state.winner] : []);
 
   return (
-    <Card style={{ gap: spacing.xs, alignItems: "center" }}>
-      <AppText variant="titleMd" align="center">
+    <View style={{ alignItems: "center", gap: spacing.xs }}>
+      <AppText variant="titleMd" align="center" style={{ color: REVEAL_INK }}>
         {state.word ? `${t("drawTheWordWas")} ${state.word}` : t("drawNoWord")}
       </AppText>
-      {winners.length ? (
-        <View style={{ gap: 2, alignItems: "center" }}>
-          {winners.map((winner) => (
-            <AppText
-              key={winner.user_id}
-              variant="labelMd"
-              align="center"
-              style={{ color: colors.accentText }}
-            >
-              {`${winner.name} +${winner.points}`}
-            </AppText>
-          ))}
-        </View>
-      ) : (
-        <AppText variant="bodyMd" tone="muted">
+      {winners.length ? null : (
+        <AppText
+          variant="bodyMd"
+          align="center"
+          style={{ color: REVEAL_INK_MUTED }}
+        >
           {t("drawNobodyGuessed")}
         </AppText>
       )}
-      <AppText variant="labelMd" tone="muted">
-        {t("drawNextTurn")}
+      <AppText
+        variant="labelMd"
+        align="center"
+        style={{ color: REVEAL_INK_MUTED }}
+      >
+        {next ? t("drawNextTurnName", { name: next }) : t("drawNextTurn")}
       </AppText>
-    </Card>
+    </View>
   );
 }
 

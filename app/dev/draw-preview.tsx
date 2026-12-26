@@ -60,7 +60,7 @@ export default function DrawPreviewScreen() {
       <DrawView
         state={state}
         strokes={
-          state.is_drawer || state.phase === "drawing" ? bicycle(desktop) : []
+          state.phase === "choosing" ? [] : bicycle(desktop)
         }
         remaining={54}
         pickSecondsLeft={9}

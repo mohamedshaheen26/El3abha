@@ -82,6 +82,12 @@ export type DrawRoundState = {
   // Everyone who guessed the word this round, best paid first. Empty until the
   // round is over, like `word`.
   winners: DrawWinner[];
+  // Who draws next, worked out by the server with start_draw_round's own rule,
+  // so the ended screen can name him before the next round exists. Null while
+  // the round is open, when the match is over, and on a database that has not
+  // run supabase/draw_next_drawer.sql yet (the screen falls back to the
+  // generic line).
+  next_drawer?: { user_id: string; name: string | null } | null;
   win_target: number;
   match_over: boolean;
   standings: DrawStanding[];
