@@ -106,6 +106,17 @@ export function DrawScreen() {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const follow = async () => {
+      // The room dropped below two players, so the server ended the round and
+      // put the room back in its lobby. He goes back to the room: the code is
+      // there, and the host's start button once somebody joins.
+      if (state.ended_reason === "players_left") {
+        if (roomId) {
+          router.replace({ pathname: "/room/[id]", params: { id: roomId } });
+        } else {
+          router.replace("/play");
+        }
+        return;
+      }
       if (state.match_over) {
         if (sessionId)
           router.replace({
@@ -131,7 +142,7 @@ export function DrawScreen() {
       active = false;
       clearTimeout(timer);
     };
-  }, [id, state?.phase, state?.match_over, roomId, sessionId]);
+  }, [id, state?.phase, state?.match_over, state?.ended_reason, roomId, sessionId]);
 
   const {
     asking,
