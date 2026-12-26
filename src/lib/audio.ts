@@ -50,8 +50,10 @@ const DEBOUNCE_MS: Record<SoundEvent, number> = {
 const MUSIC_VOLUME = 0.35;
 const EFFECTS_VOLUME = 0.9;
 
-const EFFECTS_KEY = "sound.effects";
-const MUSIC_KEY = "sound.music";
+// The effects flag is the one the settings row has always written, so a player
+// who turned sound off before this build stays off. The music flag is new.
+const EFFECTS_KEY = "soundEffects";
+const MUSIC_KEY = "soundMusic";
 
 function readFlag(key: string): boolean {
   try {
