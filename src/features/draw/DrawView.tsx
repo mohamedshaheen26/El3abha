@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
   PanResponder,
@@ -872,12 +872,23 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
   const { state, desktop } = props;
   const { t } = useLanguage();
   const { colors } = useTheme();
+  const listRef = useRef<ScrollView>(null);
+  const guesses = state.guesses;
+  const count = guesses.length;
+
+  // Everybody in the room reads the whole round, the drawer included, so the
+  // list keeps every guess and follows the newest one instead of cutting the
+  // older ones off.
+  useEffect(() => {
+    if (!count) return;
+    listRef.current?.scrollToEnd({ animated: false });
+  }, [count]);
+
   if (
     state.phase === "choosing" ||
-    (!state.guesses.length && (state.phase === "ended" || !desktop))
+    (!count && (state.phase === "ended" || !desktop))
   )
     return null;
-  const guesses = state.guesses.slice(desktop ? -4 : -2);
   return (
     <Card
       style={{
@@ -887,8 +898,14 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
       }}
     >
       {desktop && <AppText variant="titleMd">{t("drawGuesses")}</AppText>}
-      {!!guesses.length && (
-        <View style={{ gap: desktop ? 8 : 6 }}>
+      {!!count && (
+        <ScrollView
+          ref={listRef}
+          style={{ maxHeight: desktop ? 260 : 210 }}
+          contentContainerStyle={{ gap: desktop ? 8 : 6 }}
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={count > 4}
+        >
           {guesses.map((guess, index) => {
             const correct = guess.result === "correct";
             const color = correct
@@ -931,7 +948,7 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
               </View>
             );
           })}
-        </View>
+        </ScrollView>
       )}
       {desktop && state.phase === "drawing" && !state.is_drawer && (
         <View
@@ -1006,16 +1023,35 @@ function GuessBox(props: DrawViewProps) {
     onGuess(value);
   };
 
+  // The feedback reads inside the message field itself, at the end of the field
+  // away from where the guess is typed, so it never sits under the input and
+  // never covers the placeholder or a guess being written.
+  const showHint = Boolean(hint) && !text;
+
   return (
-    <View style={{ gap: 6 }}>
+    <View
+      style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}
+    >
       <View
-        style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          flexDirection: language === "ar" ? "row-reverse" : "row",
+          alignItems: "center",
+          gap: spacing.sm,
+          paddingHorizontal: spacing.md,
+          borderRadius: radius.md,
+          borderWidth: 1,
+          borderColor:
+            feedback === "close" ? colors.warning : colors.outlineVariant,
+          backgroundColor: colors.containerLow,
+        }}
       >
         <TextInput
           value={text}
           onChangeText={setText}
           onSubmitEditing={submit}
-          placeholder={t("drawGuessPlaceholder")}
+          placeholder={showHint ? "" : t("drawGuessPlaceholder")}
           placeholderTextColor={colors.onSurfaceVariant}
           returnKeyType="send"
           style={{
@@ -1024,36 +1060,42 @@ function GuessBox(props: DrawViewProps) {
             fontFamily: fonts.body,
             fontSize: Platform.OS === "web" ? 16 : 14,
             textAlign: language === "ar" ? "right" : "left",
-            paddingHorizontal: spacing.md,
             paddingVertical: spacing.sm,
-            borderRadius: radius.md,
-            borderWidth: 1,
-            borderColor:
-              feedback === "close" ? colors.warning : colors.outlineVariant,
-            backgroundColor: colors.containerLow,
             color: colors.onSurface,
           }}
         />
-        <Pressable
-          accessibilityRole="button"
-          onPress={submit}
-          style={{
-            paddingHorizontal: 14,
-            paddingVertical: 8,
-            backgroundColor: colors.primary,
-            borderRadius: radius.md,
-          }}
-        >
-          <AppText variant="labelLg" tone="onPrimary">
-            {t("drawSend")}
+        {showHint ? (
+          <AppText
+            variant="labelMd"
+            numberOfLines={2}
+            style={{
+              flexShrink: 1,
+              maxWidth: "60%",
+              textAlign: language === "ar" ? "right" : "left",
+              color:
+                feedback === "close"
+                  ? colors.warning
+                  : colors.onSurfaceVariant,
+            }}
+          >
+            {hint}
           </AppText>
-        </Pressable>
+        ) : null}
       </View>
-      {hint ? (
-        <AppText variant="labelMd" tone="muted">
-          {hint}
+      <Pressable
+        accessibilityRole="button"
+        onPress={submit}
+        style={{
+          paddingHorizontal: 14,
+          paddingVertical: 8,
+          backgroundColor: colors.primary,
+          borderRadius: radius.md,
+        }}
+      >
+        <AppText variant="labelLg" tone="onPrimary">
+          {t("drawSend")}
         </AppText>
-      ) : null}
+      </Pressable>
     </View>
   );
 }
