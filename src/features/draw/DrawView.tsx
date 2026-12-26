@@ -1465,21 +1465,34 @@ function WaitingSheet({
   );
 }
 
-// The round is over and the match goes on: the word, who got it, and the beat
-// before the next drawing starts itself.
+// The round is over and the match goes on: the word, everyone who got it, and
+// the beat before the next drawing starts itself. A round pays every guesser,
+// so the card lists them in the order they guessed rather than naming one.
 function RoundResult({ state }: { state: DrawRoundState }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
+  // A state read before the multi-guesser migration has no `winners`, only the
+  // one `winner`; fall back to it rather than showing an empty card.
+  const winners = state.winners ?? (state.winner ? [state.winner] : []);
 
   return (
     <Card style={{ gap: spacing.xs, alignItems: "center" }}>
       <AppText variant="titleMd" align="center">
         {state.word ? `${t("drawTheWordWas")} ${state.word}` : t("drawNoWord")}
       </AppText>
-      {state.winner ? (
-        <AppText variant="labelMd" style={{ color: colors.accentText }}>
-          {`${state.winner.name} +${state.winner.points}`}
-        </AppText>
+      {winners.length ? (
+        <View style={{ gap: 2, alignItems: "center" }}>
+          {winners.map((winner) => (
+            <AppText
+              key={winner.user_id}
+              variant="labelMd"
+              align="center"
+              style={{ color: colors.accentText }}
+            >
+              {`${winner.name} +${winner.points}`}
+            </AppText>
+          ))}
+        </View>
       ) : (
         <AppText variant="bodyMd" tone="muted">
           {t("drawNobodyGuessed")}

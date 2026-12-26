@@ -30,9 +30,23 @@ export type DrawStanding = {
   points: number;
 };
 
+// A player who guessed the word, with what that guess paid him. A round can have
+// several, in the order they guessed it.
+export type DrawWinner = {
+  user_id: string;
+  name: string;
+  points: number;
+};
+
 export type DrawConstants = {
-  guesser_points: number;
-  drawer_points: number;
+  // What the first, second and third correct guess in a round is worth; everyone
+  // after the third gets guesser_points_after.
+  guesser_rank_points: number[];
+  guesser_points_after: number;
+  // The drawer: drawer_points_first for the first correct guess in his round,
+  // drawer_points_extra for each player after that.
+  drawer_points_first: number;
+  drawer_points_extra: number;
   candidates: number;
   swaps: number;
   pick_seconds: number;
@@ -63,7 +77,11 @@ export type DrawRoundState = {
   guesses: DrawGuessRow[];
   my_result: "correct" | "wrong" | null;
   my_match_points: number;
-  winner: { user_id: string; name: string; points: number } | null;
+  // The first of `winners`, for anything that reads a single one.
+  winner: DrawWinner | null;
+  // Everyone who guessed the word this round, best paid first. Empty until the
+  // round is over, like `word`.
+  winners: DrawWinner[];
   win_target: number;
   match_over: boolean;
   standings: DrawStanding[];
