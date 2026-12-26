@@ -40,6 +40,7 @@ function base(overrides: Partial<DrawRoundState>): DrawRoundState {
     word: null,
     category: "transport",
     letter_count: 5,
+    word_groups: [5],
     duration_seconds: 90,
     ends_at: new Date(Date.now() + 54000).toISOString(),
     pick_deadline: null,
@@ -67,6 +68,7 @@ export function drawFixture(kind: string): DrawRoundState {
         word: null,
         category: null,
         letter_count: null,
+        word_groups: null,
         ends_at: null,
         pick_deadline: new Date(Date.now() + 9000).toISOString(),
         can_swap: true,
@@ -82,6 +84,7 @@ export function drawFixture(kind: string): DrawRoundState {
         word: null,
         category: null,
         letter_count: null,
+        word_groups: null,
         ends_at: null,
         pick_deadline: new Date(Date.now() + 9000).toISOString(),
       });
@@ -119,6 +122,76 @@ export function drawFixture(kind: string): DrawRoundState {
         is_drawer: true,
         word: "دراجة",
         guesses: [...GUESSES, { ...GUESSES[0], text: "عجلة؟", at: "2026-12-12T14:00:07Z" }],
+      });
+    // A two-word word, the case the mask and the count have to get right: «عربة
+    // أطفال» is nine letters in two words, so the mask is four dots, a gap, five.
+    case "guesser-two":
+      return base({
+        phase: "drawing",
+        is_drawer: false,
+        letter_count: 9,
+        word_groups: [4, 5],
+        guesses: GUESSES.slice(0, 2),
+      });
+    case "drawer-two":
+      return base({
+        phase: "drawing",
+        is_drawer: true,
+        word: "عربة أطفال",
+        letter_count: 9,
+        word_groups: [4, 5],
+        guesses: [...GUESSES, { ...GUESSES[0], text: "عجلة؟", at: "2026-12-12T14:00:07Z" }],
+      });
+    case "pick-two":
+      return base({
+        phase: "choosing",
+        is_drawer: true,
+        word: null,
+        category: null,
+        letter_count: null,
+        word_groups: null,
+        ends_at: null,
+        pick_deadline: new Date(Date.now() + 9000).toISOString(),
+        can_swap: true,
+        candidates: [
+          { word: "عربة أطفال", normalized: "عربه اطفال", category: "transport" },
+          { word: "دراجة", normalized: "دراجه", category: "transport" },
+        ],
+      });
+    // The same cases in the English interface: "ice cream" is eight letters in
+    // two words, "bicycle" is seven in one.
+    case "guesser-two-en":
+      return base({
+        phase: "drawing",
+        is_drawer: false,
+        letter_count: 8,
+        word_groups: [3, 5],
+        guesses: GUESSES.slice(0, 2),
+      });
+    case "drawer-one-en":
+      return base({
+        phase: "drawing",
+        is_drawer: true,
+        word: "bicycle",
+        letter_count: 7,
+        word_groups: [7],
+        guesses: GUESSES,
+      });
+    case "pick-two-en":
+      return base({
+        phase: "choosing",
+        is_drawer: true,
+        word: null,
+        category: null,
+        letter_count: null,
+        word_groups: null,
+        ends_at: null,
+        pick_deadline: new Date(Date.now() + 9000).toISOString(),
+        can_swap: true,
+        candidates: [
+          { word: "ice cream", normalized: "ice cream", category: "food" },
+          { word: "bicycle", normalized: "bicycle", category: "transport" },
+        ],
       });
     case "guesser":
     default:

@@ -51,7 +51,11 @@ export type DrawRoundState = {
   candidates: DrawCandidate[] | null;
   word: string | null;
   category: string | null;
+  // Letters only: the space in a two-word word is not counted.
   letter_count: number | null;
+  // The letters in each word, in order, so the mask can show the break between
+  // the words instead of a dot for the space. Null until the drawer has picked.
+  word_groups: number[] | null;
   duration_seconds: number;
   ends_at: string | null;
   pick_deadline: string | null;
