@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal,
   PanResponder,
@@ -919,7 +919,7 @@ function GuessesCard(props: DrawViewProps & { desktop: boolean }) {
   const { state, desktop } = props;
   const { t } = useLanguage();
   const { colors } = useTheme();
-  const listRef = useRef<ScrollView>(null);
+  const listRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const guesses = state.guesses;
   const count = guesses.length;
 
@@ -1072,7 +1072,9 @@ function GuessBox(props: DrawViewProps) {
 
   // The feedback reads inside the message field itself, at the end of the field
   // away from where the guess is typed, so it never sits under the input and
-  // never covers the placeholder or a guess being written.
+  // never covers the placeholder or a guess being written. It says what it has
+  // to say in its colour alone: the field's border and background stay exactly
+  // as they are with no feedback showing.
   const showHint = Boolean(hint) && !text;
 
   return (
@@ -1089,8 +1091,7 @@ function GuessBox(props: DrawViewProps) {
           paddingHorizontal: spacing.md,
           borderRadius: radius.md,
           borderWidth: 1,
-          borderColor:
-            feedback === "close" ? colors.warning : colors.outlineVariant,
+          borderColor: colors.outlineVariant,
           backgroundColor: colors.containerLow,
         }}
       >
