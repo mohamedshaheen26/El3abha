@@ -257,11 +257,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   async function signInWithGoogle(): Promise<boolean> {
     // The web build leaves the page for Google's consent screen and comes back
-    // signed in on the same page, exactly as before.
+    // signed in on the same page, exactly as before. He comes back to /play and
+    // not to the site's root: the root is the static landing page, which has no
+    // client to read the tokens Google returns, so a session left there is
+    // never stored. /play is the app shell, and it is where he lands anyway.
     if (Platform.OS === "web") {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: `${window.location.origin}/play` },
       });
 
       if (error) throw error;
