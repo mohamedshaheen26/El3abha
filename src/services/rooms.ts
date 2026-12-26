@@ -354,6 +354,21 @@ export async function kickRoomPlayer(
   if (error) throw error;
 }
 
+// The host hands the room over. rooms.host_id and the roster's is_host move
+// together inside the function, so every screen reads the same host on its next
+// load; only the current host may call it, which the function checks itself.
+export async function transferRoomHost(
+  roomId: string,
+  targetUserId: string,
+): Promise<void> {
+  const { error } = await supabase.rpc("transfer_room_host", {
+    p_room_id: roomId,
+    p_target_user_id: targetUserId,
+  });
+
+  if (error) throw error;
+}
+
 export async function isRoomMember(
   roomId: string,
   userId: string,
