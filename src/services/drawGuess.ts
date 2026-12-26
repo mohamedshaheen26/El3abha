@@ -64,6 +64,11 @@ export type DrawRoundState = {
   my_result: "correct" | "wrong" | null;
   my_match_points: number;
   winner: { user_id: string; name: string; points: number } | null;
+  // Who draws next, worked out by the server with start_draw_round's own rule,
+  // so the ended screen can name him before the next round exists. Null while
+  // the round is open, when the match is over, and on a database that has not
+  // been given this field yet (the screen falls back to the generic line).
+  next_drawer?: { user_id: string; name: string | null } | null;
   win_target: number;
   match_over: boolean;
   standings: DrawStanding[];

@@ -49,6 +49,7 @@ function base(overrides: Partial<DrawRoundState>): DrawRoundState {
     my_result: null,
     my_match_points: 410,
     winner: null,
+    next_drawer: null,
     win_target: 500,
     match_over: false,
     standings: STANDINGS,
@@ -95,8 +96,34 @@ export function drawFixture(kind: string): DrawRoundState {
         guesses: GUESSES,
         my_result: "correct",
         winner: { user_id: "u-nada", name: "ندى", points: 10 },
+        next_drawer: { user_id: "u-salma", name: "سلمى" },
         ended_reason: "guessed",
         ends_at: null,
+      });
+    // The same ended round in the English interface, with English names: the
+    // reveal over the canvas has to hold in both directions and both languages.
+    case "result-en":
+      return base({
+        phase: "ended",
+        is_drawer: false,
+        drawer: { user_id: "u-karim", name: "Karim" },
+        word: "bicycle",
+        letter_count: 7,
+        guesses: [
+          { user_id: "u-youssef", name: "Youssef", result: "wrong" as const, text: "car?", close: false, points: 0, at: "2026-12-12T14:00:01Z" },
+          { user_id: "u-nada", name: "Nada", result: "correct" as const, text: null, close: false, points: 10, at: "2026-12-12T14:00:05Z" },
+        ],
+        my_result: "correct",
+        winner: { user_id: "u-nada", name: "Nada", points: 10 },
+        next_drawer: { user_id: "u-salma", name: "Salma" },
+        ended_reason: "guessed",
+        ends_at: null,
+        standings: [
+          { user_id: "u-nada", name: "Nada", points: 410 },
+          { user_id: "u-karim", name: "Karim", points: 340 },
+          { user_id: "u-salma", name: "Salma", points: 280 },
+          { user_id: "u-youssef", name: "Youssef", points: 195 },
+        ],
       });
     case "match":
       return base({
