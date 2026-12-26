@@ -57,6 +57,10 @@ const clock = (seconds: number) =>
 // The design draws on white paper in both themes, so the pen starts dark and the
 // paper never follows the palette.
 const PAPER = "#FFFFFF";
+// The brush's three widths, thin to thick, and the dot the toolbar shows for
+// each. The phone gets the same three as the desktop, in the same order.
+const PEN_WIDTHS = [3, 6, 12];
+const PEN_DOTS = [6, 10, 16];
 const PEN_COLORS = [
   "#171A21",
   "#7A0026",
@@ -502,7 +506,7 @@ function CanvasCard({
               point[0],
               point[1],
               erasing ? PAPER : pen,
-              erasing ? 18 : isDesktop ? penWidth : 4,
+              erasing ? 18 : penWidth,
             );
         },
         onPanResponderMove: (event) => {
@@ -526,7 +530,6 @@ function CanvasCard({
       onEndStroke,
       pen,
       penWidth,
-      isDesktop,
       erasing,
     ],
   );
@@ -640,51 +643,49 @@ function CanvasCard({
               gap: isDesktop ? 8 : 6,
             }}
           >
-            {isDesktop && (
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 4,
-                  padding: 4,
-                  borderRadius: 20,
-                  backgroundColor: colors.containerLow,
-                  borderWidth: 1,
-                  borderColor: colors.outlineVariant,
-                }}
-              >
-                {[3, 6, 12].map((width, index) => (
-                  <Pressable
-                    key={width}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("drawBrushSize", { width })}
-                    accessibilityState={{ selected: penWidth === width }}
-                    onPress={() => setPenWidth(width)}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 4,
+                padding: isDesktop ? 4 : 3,
+                borderRadius: 20,
+                backgroundColor: colors.containerLow,
+                borderWidth: 1,
+                borderColor: colors.outlineVariant,
+              }}
+            >
+              {PEN_WIDTHS.map((width, index) => (
+                <Pressable
+                  key={width}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("drawBrushSize", { width })}
+                  accessibilityState={{ selected: penWidth === width }}
+                  onPress={() => setPenWidth(width)}
+                  style={{
+                    width: isDesktop ? 32 : 30,
+                    height: isDesktop ? 32 : 30,
+                    borderRadius: 12,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    backgroundColor:
+                      penWidth === width ? colors.primary : "transparent",
+                  }}
+                >
+                  <View
                     style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 12,
-                      justifyContent: "center",
-                      alignItems: "center",
+                      width: PEN_DOTS[index],
+                      height: PEN_DOTS[index],
+                      borderRadius: radius.full,
                       backgroundColor:
-                        penWidth === width ? colors.primary : "transparent",
+                        penWidth === width
+                          ? colors.onPrimary
+                          : colors.onSurface,
                     }}
-                  >
-                    <View
-                      style={{
-                        width: [6, 10, 16][index],
-                        height: [6, 10, 16][index],
-                        borderRadius: radius.full,
-                        backgroundColor:
-                          penWidth === width
-                            ? colors.onPrimary
-                            : colors.onSurface,
-                      }}
-                    />
-                  </Pressable>
-                ))}
-              </View>
-            )}
+                  />
+                </Pressable>
+              ))}
+            </View>
             <ToolButton
               compact={!isDesktop}
               icon="auto-fix-high"
