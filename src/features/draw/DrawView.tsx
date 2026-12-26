@@ -1065,7 +1065,13 @@ function Toolbar({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 8,
+          // Eight colours and three widths do not fit across a 390 phone at the
+          // design's sizes, so the row wraps instead of running past the screen
+          // edge and cutting a width off. Wider phones still keep them on one
+          // line.
+          flexWrap: "wrap",
+          rowGap: 8,
+          columnGap: 8,
           paddingTop: 10,
           borderTopWidth: 1,
           borderTopColor: colors.outlineVariant,
