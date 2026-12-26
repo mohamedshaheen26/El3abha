@@ -18,6 +18,9 @@ type ButtonProps = {
   onPress?: () => void;
   variant?: ButtonVariant;
   icon?: IconName;
+  // A glyph that means a direction (the play triangle) is flipped in Arabic, so
+  // it points the way the language reads.
+  iconMirror?: boolean;
   disabled?: boolean;
   loading?: boolean;
   fullWidth?: boolean;
@@ -29,6 +32,7 @@ export function Button({
   onPress,
   variant = "primary",
   icon,
+  iconMirror,
   disabled,
   loading,
   fullWidth = true,
@@ -84,6 +88,7 @@ export function Button({
             <Icon
               name={icon}
               size={20}
+              mirror={iconMirror}
               color={
                 variant === "secondary" || variant === "ghost"
                   ? colors.onSurface

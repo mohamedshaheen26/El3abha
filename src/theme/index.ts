@@ -20,6 +20,10 @@ export type Palette = {
   outline: string;
   outlineVariant: string;
   primary: string;
+  // The play button is the one pressable surface that shows a hover on the web,
+  // so its two extra states are tokens here rather than a hex in a screen.
+  primaryHover: string;
+  primaryPressed: string;
   primaryContainer: string;
   onPrimary: string;
   // A readable accent on top of the page background. The design uses the raw
@@ -63,6 +67,8 @@ const dark: Palette = {
   outline: "#6E7787",
   outlineVariant: "#2E3440",
   primary: "#961A3D",
+  primaryHover: "#B01F49",
+  primaryPressed: "#7C1533",
   primaryContainer: "#7A0026",
   onPrimary: "#FFFFFF",
   accentText: "#FFB2B9",
@@ -100,6 +106,8 @@ const light: Palette = {
   outline: "#8B7172",
   outlineVariant: "#DFBFC1",
   primary: "#7A0026",
+  primaryHover: "#97002F",
+  primaryPressed: "#5C001D",
   primaryContainer: "#961A3D",
   onPrimary: "#FFFFFF",
   accentText: "#961A3D",
@@ -209,5 +217,14 @@ export const elevation = {
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 1 },
     elevation: 1,
+  }),
+  // The same shadow, one step up: a surface that lifts under the pointer, so the
+  // hover reads as the surface coming towards it.
+  lifted: (isDark: boolean) => ({
+    shadowColor: "#000000",
+    shadowOpacity: isDark ? 0.45 : 0.14,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   }),
 } as const;

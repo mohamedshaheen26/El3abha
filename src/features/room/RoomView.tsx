@@ -117,7 +117,7 @@ export function RoomView({
   onCopyLink,
   onBackHome,
 }: RoomViewProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const isDesktop = useIsDesktop();
 
   if (!room) {
@@ -233,6 +233,7 @@ export function RoomView({
           <Button
             label={playing ? t("nextRound") : t("startGameWithCount", { count: players.length })}
             icon='play-arrow'
+            iconMirror={language === "ar"}
             disabled={!allReady || actionLoading}
             loading={actionLoading}
             onPress={playing ? onStartNextRound : onStartGame}

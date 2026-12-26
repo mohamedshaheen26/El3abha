@@ -239,33 +239,24 @@ function HomeGameCard({
   disabled?: boolean;
   onPlay: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { colors, isDark } = useTheme();
 
   return (
-    <Pressable
-      accessibilityRole='button'
-      accessibilityLabel={`${t("playNow")} ${title}`}
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      onPress={disabled ? undefined : onPlay}
-      style={(state) => {
-        const web = state as WebPressState;
-        const hovered = Platform.OS === "web" && web.hovered;
-        const focused = Platform.OS === "web" && web.focused;
-        return {
-          // The row of cards fills the wide window's height. On the phone the
-          // cards stack, and there they size to their own content: a flexed card
-          // with clipped overflow would cut the play button off at the bottom.
-          flex: isDesktop ? 1 : undefined,
-          minWidth: 0,
-          overflow: "hidden",
-          borderRadius: radius.lg,
-          borderWidth: 1,
-          borderColor: focused || hovered ? colors.primary : colors.outlineVariant,
-          backgroundColor: colors.containerLowest,
-          opacity: disabled ? 0.6 : 1,
-          ...elevation.raised(isDark),
-        };
+    <View
+      style={{
+        // The row of cards fills the wide window's height. On the phone the
+        // cards stack, and there they size to their own content: a flexed card
+        // with clipped overflow would cut the play button off at the bottom.
+        flex: isDesktop ? 1 : undefined,
+        minWidth: 0,
+        overflow: "hidden",
+        borderRadius: radius.lg,
+        borderWidth: 1,
+        borderColor: colors.outlineVariant,
+        backgroundColor: colors.containerLowest,
+        opacity: disabled ? 0.6 : 1,
+        ...elevation.raised(isDark),
       }}
     >
       <Image
@@ -303,31 +294,48 @@ function HomeGameCard({
             {line}
           </AppText>
         </View>
-        {/* The whole card is the action, so this is the button's look and not a
-            second press target: one tap anywhere plays. */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 6,
-            // The phone stacks the row, so the button takes the card's width at a
-            // normal button height; the desktop keeps it beside the text.
-            alignSelf: isDesktop ? "center" : "stretch",
-            height: 48,
-            minWidth: isDesktop ? 132 : undefined,
-            paddingHorizontal: spacing.lg,
-            borderRadius: radius.md,
-            backgroundColor: colors.primary,
+        {/* The only action on the card: the card itself is inert, so a press
+            on the art or the text does nothing, and the pointer only invites a
+            press here. */}
+        <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={`${t("playNow")} ${title}`}
+          accessibilityState={{ disabled: Boolean(disabled) }}
+          disabled={Boolean(disabled)}
+          onPress={onPlay}
+          style={(state) => {
+            const web = state as WebPressState;
+            const hovered = Platform.OS === "web" && web.hovered;
+            return {
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+              // The phone stacks the row, so the button takes the card's width
+              // at a normal button height; the desktop keeps it beside the text.
+              alignSelf: isDesktop ? "center" : "stretch",
+              height: 48,
+              minWidth: isDesktop ? 132 : undefined,
+              paddingHorizontal: spacing.lg,
+              borderRadius: radius.md,
+              backgroundColor: state.pressed
+                ? colors.primaryPressed
+                : hovered
+                  ? colors.primaryHover
+                  : colors.primary,
+              transform: [{ translateY: state.pressed ? 1 : hovered ? -1 : 0 }],
+              ...(hovered ? elevation.lifted(isDark) : null),
+              ...(Platform.OS === "web" ? { cursor: "pointer" as const } : null),
+            };
           }}
         >
           <AppText variant='labelLg' tone='onPrimary'>
             {t("playNow")}
           </AppText>
-          <Icon name='play-arrow' size={20} tone='onPrimary' />
-        </View>
+          <Icon name='play-arrow' size={20} tone='onPrimary' mirror={language === "ar"} />
+        </Pressable>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
