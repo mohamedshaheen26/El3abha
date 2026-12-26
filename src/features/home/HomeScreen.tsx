@@ -6,7 +6,6 @@ import { useAvatar } from "@/lib/avatar";
 import { markRoomPromptShown, roomPromptShown } from "@/lib/roomResumePrompt";
 import { useCurrentRoom, type CurrentRoom } from "@/lib/useCurrentRoom";
 import { useAuth } from "@/providers/AuthProvider";
-import { useFlashMessage } from "@/lib/flash";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { leaveRoom } from "@/services/busComplete";
@@ -20,8 +19,6 @@ export function HomeScreen() {
   const { toggleScheme } = useTheme();
   const { avatarKey } = useAvatar();
   const { code, loading, error, changeCode, clearError, handleJoinRoom } = useJoinRoom();
-
-  const { message: notice, clear: clearNotice } = useFlashMessage();
 
   // The room he is still on the roster of, if any. Closing the app or the tab
   // never leaves a room, so opening the app again is the moment he has to be
@@ -82,8 +79,6 @@ export function HomeScreen() {
   return (
     <>
       <HomeView
-        notice={notice}
-        onDismissNotice={clearNotice}
         playerName={displayName ?? t("player")}
         avatarKey={avatarKey}
         code={code}

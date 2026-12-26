@@ -6,7 +6,6 @@ import {
   normalizeCategoryIds,
   normalizeCustomCategories,
 } from "@/lib/categories";
-import { setFlashMessage } from "@/lib/flash";
 import { copyText } from "@/lib/clipboard";
 import { SITE_URL } from "@/lib/site";
 import { useAuth } from "@/providers/AuthProvider";
@@ -14,6 +13,7 @@ import { useLanguage } from "@/providers/LanguageProvider";
 import { useLeaveGuard } from "@/lib/useLeaveGuard";
 import { useTheme } from "@/theme/ThemeProvider";
 import { ConfirmDialog } from "@/ui/ConfirmDialog";
+import { showToast } from "@/ui/Toast";
 import {
   setRoomCustomCategories,
   setRoomLanguage,
@@ -410,7 +410,7 @@ export function RoomScreen() {
   useEffect(() => {
     if (!room?.closed_at) return;
 
-    setFlashMessage(t("roomClosedByHost"));
+    showToast(t("roomClosedByHost"), { icon: "meeting-room" });
     router.replace("/play");
   }, [room?.closed_at, t]);
 

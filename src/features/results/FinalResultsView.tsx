@@ -14,9 +14,9 @@ import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Badge } from "@/ui/Chip";
 import { Icon } from "@/ui/Icon";
-import { InlineError } from "@/ui/InlineError";
 import { Screen } from "@/ui/Screen";
 import { ScreenHeader } from "@/ui/ScreenHeader";
+import { useErrorToast } from "@/ui/Toast";
 
 import { ResultPodium } from "./components/ResultPodium";
 
@@ -54,6 +54,7 @@ export function FinalResultsView({
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  useErrorToast(error);
   const scoreRounds = gameType === "draw_guess" ? [] : rounds;
   const roundBadge =
     roundsPerMatch && roundsPerMatch > 0
@@ -120,8 +121,6 @@ export function FinalResultsView({
             </AppText>
           </Card>
         ) : null}
-
-        <InlineError message={error} />
 
         <View
           style={

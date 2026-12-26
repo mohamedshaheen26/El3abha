@@ -1,9 +1,9 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 
-import { setFlashMessage } from "@/lib/flash";
 import { openChannel } from "@/lib/realtime";
 import { useLanguage } from "@/providers/LanguageProvider";
+import { showToast } from "@/ui/Toast";
 
 // Every screen that lives inside a room watches it: when the host closes the
 // room, closed_at lands on the row and the player is sent home with a note.
@@ -22,7 +22,7 @@ export function useRoomClosed(roomId: string | null | undefined, channelKey: str
 
           if (!closed) return;
 
-          setFlashMessage(t("roomClosedByHost"));
+          showToast(t("roomClosedByHost"), { icon: "meeting-room" });
           router.replace("/play");
         },
       ),

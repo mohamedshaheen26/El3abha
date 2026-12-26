@@ -30,6 +30,7 @@ import { colors } from "@/theme";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { CrashScreen } from "@/ui/CrashScreen";
 import { ErrorBoundary } from "@/ui/ErrorBoundary";
+import { ToastHost } from "@/ui/Toast";
 import { UpdateDialog } from "@/ui/UpdateDialog";
 
 // Before anything renders: keep an uncaught error on screen instead of letting
@@ -110,6 +111,9 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="game/[id]" options={{ gestureEnabled: false }} />
         </Stack>
       </ErrorBoundary>
+      {/* Last in the window, over every screen: one place draws the app's
+          messages, so they cannot drift from screen to screen. */}
+      <ToastHost />
       <UpdateDialog state={update.state} onDownload={update.download} onLater={update.later} />
     </View>
   );

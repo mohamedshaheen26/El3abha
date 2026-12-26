@@ -11,9 +11,9 @@ import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Badge } from "@/ui/Chip";
 import { Icon } from "@/ui/Icon";
-import { InlineError } from "@/ui/InlineError";
 import { Screen } from "@/ui/Screen";
 import { ScreenHeader } from "@/ui/ScreenHeader";
+import { useErrorToast } from "@/ui/Toast";
 import type { BusAnswers, RoomCategory, SaveStatus } from "@/types/bus";
 import type { FriendProgress } from "./useFriendsProgress";
 import type { RoundEndMode } from "@/types/room";
@@ -77,6 +77,10 @@ export function GameView({
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  // Two failures can be live at once here - the round's own and his own - so
+  // each keeps its own toast and leaves with the screen.
+  useErrorToast(error);
+  useErrorToast(myError);
 
   const urgent = remaining <= 10 && !isFinished;
 
@@ -379,15 +383,11 @@ export function GameView({
         ) : null}
         </View>
 
-        <InlineError message={error} />
-
         {saveStatus === "saving" || saveStatus === "error" ? (
           <AppText variant='labelSm' tone={saveStatus === "error" ? "error" : "muted"} align='center'>
             {saveStatus === "error" ? t("saveFailed") : t("saving")}
           </AppText>
         ) : null}
-
-        <InlineError message={myError} />
 
         {!isFinished && !myFinishedAt && endMode === "timer" ? (
           <Button

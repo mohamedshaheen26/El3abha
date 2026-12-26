@@ -24,8 +24,8 @@ import { AppText } from "@/ui/AppText";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Icon, type IconName } from "@/ui/Icon";
-import { InlineError } from "@/ui/InlineError";
 import { Screen } from "@/ui/Screen";
+import { useErrorToast } from "@/ui/Toast";
 
 import type { DrawRoundState } from "@/services/drawGuess";
 import type { Stroke } from "./useDrawCanvas";
@@ -130,6 +130,7 @@ export function DrawView(props: DrawViewProps) {
   const { t } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  useErrorToast(props.error);
   const [pen, setPen] = useState(PEN_COLORS[0]);
 
   const choosing = state.phase === "choosing";
@@ -203,7 +204,6 @@ export function DrawView(props: DrawViewProps) {
           </View>
         )}
 
-        <InlineError message={props.error} />
       </View>
 
       <Modal

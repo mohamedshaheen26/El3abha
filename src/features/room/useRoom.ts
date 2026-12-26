@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { setFlashMessage } from "@/lib/flash";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 import {
@@ -22,6 +21,7 @@ import {
   subscribeToRoom,
 } from "@/services/rooms";
 import type { Room, RoomPlayer } from "@/types/room";
+import { showToast } from "@/ui/Toast";
 
 function errorText(error: unknown) {
   if (error && typeof error === "object" && "message" in error) {
@@ -34,8 +34,8 @@ function errorText(error: unknown) {
 }
 
 // Room state, the realtime subscription behind it, and the host actions. Every
-// failure lands in `error` for the screen to show in place, so nothing here
-// depends on a toast that can outlive the screen.
+// failure lands in `error`, which the screen shows as a toast tied to its own
+// lifetime, so nothing from a room he has left is still on screen.
 export function useRoom() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
@@ -108,7 +108,7 @@ export function useRoom() {
       // or a page restored from last night would otherwise park him in a lobby
       // that nothing will ever start.
       if (result.room.closed_at) {
-        setFlashMessage(t("roomClosed"));
+        showToast(t("roomClosed"), { icon: "meeting-room" });
         router.replace("/play");
 
         return;
@@ -307,7 +307,7 @@ export function useRoom() {
 
       // He is going home himself, so his screen does not wait for the realtime
       // event to tell it the room is closed.
-      setFlashMessage(t("roomClosedByYou"));
+      showToast(t("roomClosedByYou"), { icon: "meeting-room" });
       router.replace("/play");
     } catch (err) {
       setError(errorText(err) || "تعذر إغلاق الغرفة");
