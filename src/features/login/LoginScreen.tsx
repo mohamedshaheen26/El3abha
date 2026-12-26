@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Pressable } from "react-native";
+import { Platform, Pressable } from "react-native";
 
 import { AuthCard } from "@/features/auth/AuthCard";
 import { AuthField } from "@/features/auth/AuthField";
@@ -23,7 +23,11 @@ export function LoginScreen() {
       title={t("loginTitle")}
       subtitle={t("loginSubtitle")}
       onGoogle={() => void submit("google")}
-      onGuest={() => void submit("guest")}
+      onFacebook={() => void submit("facebook")}
+      // The phone has no guest way in: the app there is behind a session, and a
+      // guest button would be a second door past the sign-in card. The web build
+      // stays open to browse, so its guest entry stays where it is.
+      onGuest={Platform.OS === "web" ? () => void submit("guest") : undefined}
       footerText={t("noAccountYet")}
       footerAction={t("createAccountLink")}
       onFooterAction={() => router.push("/(auth)/signup")}

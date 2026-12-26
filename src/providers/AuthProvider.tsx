@@ -26,6 +26,9 @@ type AuthContextValue = {
   // browser sheet closed with a session), false when the web page is leaving or
   // he backed out.
   signInWithGoogle: () => Promise<boolean>;
+  // The same flow with the other provider. It answers the same way: true when
+  // the session came back on this screen, false when the page is leaving.
+  signInWithFacebook: () => Promise<boolean>;
   signOut: () => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -255,15 +258,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
   }
-  async function signInWithGoogle(): Promise<boolean> {
-    // The web build leaves the page for Google's consent screen and comes back
-    // signed in on the same page, exactly as before. He comes back to /play and
-    // not to the site's root: the root is the static landing page, which has no
-    // client to read the tokens Google returns, so a session left there is
-    // never stored. /play is the app shell, and it is where he lands anyway.
+  // One flow for both providers: they differ only in whose consent screen the
+  // player sees, and the way back is the same on each platform.
+  async function signInWithProvider(provider: "google" | "facebook"): Promise<boolean> {
+    const name = provider === "facebook" ? "Facebook" : "Google";
+
+    // The web build leaves the page for the provider's consent screen and comes
+    // back signed in on the same page, exactly as before. He comes back to /play
+    // and not to the site's root: the root is the static landing page, which has
+    // no client to read the tokens the provider returns, so a session left there
+    // is never stored. /play is the app shell, and it is where he lands anyway.
     if (Platform.OS === "web") {
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: { redirectTo: `${window.location.origin}/play` },
       });
 
@@ -276,12 +283,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // open that URL in the browser sheet, and let the scheme bring the answer
     // back to the app.
     const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: { redirectTo: NATIVE_REDIRECT, skipBrowserRedirect: true },
     });
 
     if (error) throw error;
-    if (!data?.url) throw new Error("Google did not return a sign-in link.");
+    if (!data?.url) throw new Error(`${name} did not return a sign-in link.`);
 
     const result = await WebBrowser.openAuthSessionAsync(data.url, NATIVE_REDIRECT);
 
@@ -300,12 +307,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (!params.access_token || !params.refresh_token) {
-      throw new Error("Google sent no session back.");
+      throw new Error(`${name} sent no session back.`);
     }
 
     await restoreSession(params.access_token, params.refresh_token);
 
     return true;
+  }
+  async function signInWithGoogle(): Promise<boolean> {
+    return signInWithProvider("google");
+  }
+  async function signInWithFacebook(): Promise<boolean> {
+    return signInWithProvider("facebook");
   }
   async function signOut() {
     const { error } = await supabase.auth.signOut();
@@ -325,6 +338,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       restoreSession,
       changePassword,
       signInWithGoogle,
+      signInWithFacebook,
       signOut,
     }}>{children}</AuthContext.Provider>;
 }

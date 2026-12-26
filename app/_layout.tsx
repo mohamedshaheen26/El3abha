@@ -24,6 +24,7 @@ import {
 } from "@/lib/crashGuard";
 import { installFocusRing } from "@/lib/focusRing";
 import { useAppUpdate } from "@/lib/useAppUpdate";
+import { AuthGate } from "@/features/auth/AuthGate";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { LanguageProvider, useLanguage } from "@/providers/LanguageProvider";
 import { colors } from "@/theme";
@@ -104,12 +105,16 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
     <View style={{ flex: 1, direction, backgroundColor: palette.background }}>
       <StatusBar style={isDark ? "light" : "dark"} />
       <ErrorBoundary>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.background } }}>
-          {/* No swipe back off a room or a round: both ask before they let a
-              player go, and the gesture cannot ask. */}
-          <Stack.Screen name="room/[id]" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="game/[id]" options={{ gestureEnabled: false }} />
-        </Stack>
+        {/* Nothing inside the app draws until there is a session to draw it for:
+            the sign-in card is the way in, and it is the only way in. */}
+        <AuthGate>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.background } }}>
+            {/* No swipe back off a room or a round: both ask before they let a
+                player go, and the gesture cannot ask. */}
+            <Stack.Screen name="room/[id]" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="game/[id]" options={{ gestureEnabled: false }} />
+          </Stack>
+        </AuthGate>
       </ErrorBoundary>
       {/* Last in the window, over every screen: one place draws the app's
           messages, so they cannot drift from screen to screen. */}
