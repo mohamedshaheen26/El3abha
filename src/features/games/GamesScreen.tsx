@@ -155,16 +155,25 @@ function LibraryCard({
         };
       }}
     >
-      <Image
-        source={art}
-        style={
-          isDesktop
-            ? { width: 256, aspectRatio: aspect, borderRadius: radius.md }
-            : { width: "100%", aspectRatio: aspect, borderRadius: radius.md }
-        }
-        resizeMode='cover'
-        accessibilityLabel={title}
-      />
+      {/* The box owns the width and clips the cover, so the picture can never
+          spill out of the card. On Android a cover image is painted at the
+          picture's own size, and an Image that carries its own width and
+          borderRadius does not hold it in: it ran out past the card's edge and
+          kept square corners. The rounded box here is the boundary. */}
+      <View
+        style={{
+          width: isDesktop ? 256 : "100%",
+          borderRadius: radius.md,
+          overflow: "hidden",
+        }}
+      >
+        <Image
+          source={art}
+          style={{ width: "100%", aspectRatio: aspect }}
+          resizeMode='cover'
+          accessibilityLabel={title}
+        />
+      </View>
 
       <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
         <AppText variant='titleLg'>{title}</AppText>
@@ -221,6 +230,9 @@ function LibraryCard({
   );
 }
 
+const THUMB_WIDTH = 96;
+const THUMB_HEIGHT = 72;
+
 function ComingCard({ art, title, line }: { art: number; title: string; line: string }) {
   const { colors } = useTheme();
 
@@ -238,9 +250,14 @@ function ComingCard({ art, title, line }: { art: number; title: string; line: st
         backgroundColor: colors.containerLow,
       }}
     >
+      {/* The thumbnail is written out in both directions instead of by
+          aspectRatio alone: on the web an Image takes the picture's own pixel
+          height as its default, which beats the ratio and squashed the
+          thumbnail into a tall strip. 96 by 72 is the same 4:3 the phone
+          draws. */}
       <Image
         source={art}
-        style={{ width: 96, aspectRatio: 4 / 3, borderRadius: radius.md }}
+        style={{ width: THUMB_WIDTH, height: THUMB_HEIGHT, borderRadius: radius.md }}
         resizeMode='cover'
       />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
