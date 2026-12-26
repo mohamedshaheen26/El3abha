@@ -275,6 +275,17 @@ export function RoomView({
           <AppText variant='labelMd' tone='muted' align='center'>
             {t("waitingHost", { name: hostName(players) })}
           </AppText>
+          {/* The guest's own way out, where the host has his close button: it
+              asks first, then really leaves the room and lands in the lobby. */}
+          <Button
+            label={t("leaveRoom")}
+            variant='secondary'
+            icon='logout'
+            disabled={actionLoading}
+            onPress={() => {
+              if (!onRequestLeave("/play")) onBackHome();
+            }}
+          />
         </View>
       )}
     </View>
