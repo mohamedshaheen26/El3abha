@@ -1529,18 +1529,21 @@ function WaitingSheet({
 
 // The round is over and the match goes on: the word, and who draws next. It sits
 // over the drawing itself, so it takes no card of its own in the side column.
-// Who guessed is in the guesses panel already, so the reveal repeats neither his
-// name nor his points.
+// Who guessed is in the guesses panel already, so the reveal names nobody and
+// repeats no points, however many players got the word this round.
 function RoundReveal({ state }: { state: DrawRoundState }) {
   const { t } = useLanguage();
   const next = state.next_drawer?.name;
+  // A state read before the multi-guesser migration has no `winners`, only the
+  // one `winner`; either way it only answers "did anybody get it".
+  const winners = state.winners ?? (state.winner ? [state.winner] : []);
 
   return (
     <View style={{ alignItems: "center", gap: spacing.xs }}>
       <AppText variant="titleMd" align="center" style={{ color: REVEAL_INK }}>
         {state.word ? `${t("drawTheWordWas")} ${state.word}` : t("drawNoWord")}
       </AppText>
-      {state.winner ? null : (
+      {winners.length ? null : (
         <AppText
           variant="bodyMd"
           align="center"

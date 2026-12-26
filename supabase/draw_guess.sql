@@ -849,7 +849,6 @@ declare
   v_match_over boolean;
   v_standings jsonb;
   v_leader_points int;
-  v_next_drawer jsonb;
 begin
   if v_uid is null then
     raise exception 'Authentication required';
@@ -934,31 +933,6 @@ begin
 
   v_match_over := coalesce((v_session.settings ->> 'match_over')::boolean, false);
 
-  -- Who draws next, so the ended screen can name him before the next round
-  -- exists. The rule is start_draw_round's own: whoever has drawn the fewest
-  -- rounds in this match, then whoever joined first. It is worked out only once
-  -- this round is over, and never when the match itself is over.
-  if not v_open and not v_match_over then
-    select jsonb_build_object('user_id', t.user_id, 'name', t.name)
-    into v_next_drawer
-    from (
-      select
-        rp.user_id,
-        rp.joined_at,
-        coalesce(rp.display_name, 'لاعب') as name,
-        (
-          select count(*)
-          from public.draw_rounds dr
-          join public.game_rounds gr on gr.id = dr.round_id
-          where gr.session_id = v_session.id and dr.drawer_id = rp.user_id
-        ) as drawn
-      from public.room_players rp
-      where rp.room_id = v_room.id
-    ) t
-    order by t.drawn, t.joined_at
-    limit 1;
-  end if;
-
   -- Every player's match total, so the header can show the race and the lobby
   -- can show the standings. Built from the roster, so a player with no points
   -- yet still appears.
@@ -1011,7 +985,6 @@ begin
     'my_result', v_my_result,
     'my_match_points', v_my_points,
     'winner', case when v_open then null else v_winner end,
-    'next_drawer', v_next_drawer,
     'win_target', v_room.draw_win_target,
     'match_over', v_match_over,
     'standings', v_standings,

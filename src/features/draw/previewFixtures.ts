@@ -6,8 +6,10 @@ import type { DrawRoundState } from "@/services/drawGuess";
 // app can be put beside the export and only the layout can differ.
 
 const POINTS = {
-  guesser_points: 10,
-  drawer_points: 11,
+  guesser_rank_points: [10, 9, 8],
+  guesser_points_after: 4,
+  drawer_points_first: 11,
+  drawer_points_extra: 2,
   candidates: 2,
   swaps: 1,
   pick_seconds: 12,
@@ -30,6 +32,18 @@ const GUESSES = [
   { user_id: "u-nada", name: "ندى", result: "correct" as const, text: null, close: false, points: 10, at: "2026-12-12T14:00:05Z" },
 ];
 
+// The second player to get the word in the same round: a round pays every
+// guesser now, so the result card has more than one name to show.
+const SECOND_CORRECT = {
+  user_id: "u-salma",
+  name: "سلمى",
+  result: "correct" as const,
+  text: null,
+  close: false,
+  points: 9,
+  at: "2026-12-12T14:00:09Z",
+};
+
 function base(overrides: Partial<DrawRoundState>): DrawRoundState {
   return {
     round_id: "round-preview",
@@ -49,6 +63,7 @@ function base(overrides: Partial<DrawRoundState>): DrawRoundState {
     my_result: null,
     my_match_points: 410,
     winner: null,
+    winners: [],
     next_drawer: null,
     win_target: 500,
     match_over: false,
@@ -93,10 +108,14 @@ export function drawFixture(kind: string): DrawRoundState {
       return base({
         phase: "ended",
         word: "دراجة",
-        guesses: GUESSES,
+        guesses: [...GUESSES, SECOND_CORRECT],
         my_result: "correct",
         winner: { user_id: "u-nada", name: "ندى", points: 10 },
-        next_drawer: { user_id: "u-salma", name: "سلمى" },
+        winners: [
+          { user_id: "u-nada", name: "ندى", points: 10 },
+          { user_id: "u-salma", name: "سلمى", points: 9 },
+        ],
+        next_drawer: { user_id: "u-youssef", name: "يوسف" },
         ended_reason: "guessed",
         ends_at: null,
       });
@@ -115,7 +134,11 @@ export function drawFixture(kind: string): DrawRoundState {
         ],
         my_result: "correct",
         winner: { user_id: "u-nada", name: "Nada", points: 10 },
-        next_drawer: { user_id: "u-salma", name: "Salma" },
+        winners: [
+          { user_id: "u-nada", name: "Nada", points: 10 },
+          { user_id: "u-salma", name: "Salma", points: 9 },
+        ],
+        next_drawer: { user_id: "u-youssef", name: "Youssef" },
         ended_reason: "guessed",
         ends_at: null,
         standings: [
@@ -129,9 +152,13 @@ export function drawFixture(kind: string): DrawRoundState {
       return base({
         phase: "ended",
         word: "دراجة",
-        guesses: GUESSES,
+        guesses: [...GUESSES, SECOND_CORRECT],
         my_result: "correct",
         winner: { user_id: "u-nada", name: "ندى", points: 10 },
+        winners: [
+          { user_id: "u-nada", name: "ندى", points: 10 },
+          { user_id: "u-salma", name: "سلمى", points: 9 },
+        ],
         ended_reason: "guessed",
         ends_at: null,
         match_over: true,
