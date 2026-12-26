@@ -678,6 +678,16 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
 }
 .dl-line .icon { font-size: 17px; margin-top: 2px; flex: none; }
 .dl-line .icon.ok { color: var(--success-dot); }
+/* The APK's file name under the download button: the app name and its version,
+   so a player can see what lands in the phone's Downloads. */
+.dl-file {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
 
 /* The app, shown small: a phone frame holding a real screenshot of it. */
 .phone {
@@ -815,6 +825,7 @@ html[data-signed-in="1"] .signed-out-only { display: none; }
   .dl-actions .btn { width: auto; padding-inline: 22px; }
   .dl-lines { margin-top: 18px; }
   .dl-line { font-size: 14px; line-height: 22px; }
+  .dl-file { font-size: 14px; line-height: 22px; }
   .phone { max-width: 300px; }
 
   .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }

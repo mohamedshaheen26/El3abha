@@ -162,12 +162,19 @@ jobs:
             echo "No published APK yet: this build sets the key."
             exit 0
           fi
+          # The asset is named after the app version, so the pattern matches
+          # whatever version is published now instead of one fixed name.
           mkdir -p /tmp/published
-          if ! gh release download apk-latest --pattern el3abha.apk --dir /tmp/published --clobber; then
+          if ! gh release download apk-latest --pattern 'El3abha-*.apk' --dir /tmp/published --clobber; then
             echo "::warning::The published APK could not be downloaded, so the key was not compared."
             exit 0
           fi
-          OLD=$(fingerprint /tmp/published/el3abha.apk)
+          OLD_APK=$(find /tmp/published -maxdepth 1 -name 'El3abha-*.apk' ! -name '*-arm64.apk' | head -1)
+          if [ -z "$OLD_APK" ]; then
+            echo "::warning::The release holds no universal APK to compare against, so the key was not compared."
+            exit 0
+          fi
+          OLD=$(fingerprint "$OLD_APK")
           echo "The published APK is signed with: $OLD"
           if [ "${#OLD}" -ne 64 ]; then
             echo "::warning::The signing certificate of the published APK could not be read, so the key was not compared."
@@ -182,8 +189,10 @@ jobs:
             exit 1
           fi
 
-      # The download links must never change, so the release keeps one fixed tag
-      # and its assets are replaced in place on every build.
+      # The release keeps one fixed tag, so the addresses of version.json and the
+      # page that reads it never change. The APKs inside it are named after the
+      # app version, which is what the player sees in the phone's Downloads, and
+      # that name is the one build-landing.mjs puts on the download page.
       - name: Publish the newest APK to the fixed release
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
@@ -191,19 +200,34 @@ jobs:
         run: |
           set -euo pipefail
           OUT=android/app/build/outputs/apk/release
-          cp "$OUT/app-universal-release.apk" /tmp/el3abha.apk
-          cp "$OUT/app-arm64-v8a-release.apk" /tmp/el3abha-arm64.apk
-          ls -l /tmp/el3abha.apk /tmp/el3abha-arm64.apk
+          NAME=$(node -p 'require("./app.json").expo.version')
+          APK="El3abha-${NAME}.apk"
+          ARM64="El3abha-${NAME}-arm64.apk"
+          cp "$OUT/app-universal-release.apk" "/tmp/$APK"
+          cp "$OUT/app-arm64-v8a-release.apk" "/tmp/$ARM64"
+          ls -l "/tmp/$APK" "/tmp/$ARM64"
           NOTES="Built from ${GITHUB_SHA:0:7} on $(date -u '+%Y-%m-%d %H:%M UTC').
           Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
 
-          el3abha.apk works on any phone. el3abha-arm64.apk is the same build for 64-bit ARM phones and is much smaller."
+          ${APK} works on any phone. ${ARM64} is the same build for 64-bit ARM phones and is much smaller."
           if gh release view apk-latest > /dev/null 2>&1; then
             gh release edit apk-latest --notes "$NOTES" --latest
           else
             gh release create apk-latest --title "El3abha APK" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
-          gh release upload apk-latest /tmp/el3abha.apk /tmp/el3abha-arm64.apk --clobber
+          gh release upload apk-latest "/tmp/$APK" "/tmp/$ARM64" --clobber
+
+          # The name moves with the version, so the previous version's files are
+          # removed: the release holds this build's pair and nothing else. A link
+          # to a version that is gone is meant to stop working, which is why the
+          # download page is rebuilt from the same field.
+          gh release view apk-latest --json assets --jq '.assets[].name' | while IFS= read -r ASSET; do
+            case "$ASSET" in
+              "$APK" | "$ARM64" | version.json) continue ;;
+            esac
+            echo "Removing the asset of an older version: $ASSET"
+            gh release delete-asset apk-latest "$ASSET" --yes
+          done
 
           # What the installed app compares itself against. It is written by the
           # same job that uploads the APK, so it cannot describe a build that is
@@ -215,6 +239,10 @@ jobs:
             const app = require("./app.json");
             const base = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/releases/download/apk-latest`;
             const size = (file) => fs.statSync(file).size;
+            // The file names carry the app version, so the file a phone gets has
+            // the same name as the one the download page hands out.
+            const apk = `El3abha-${app.expo.version}.apk`;
+            const arm64 = `El3abha-${app.expo.version}-arm64.apk`;
             // Both APKs are listed with their exact size: the app downloads the
             // arm64 one on a 64-bit phone (37 MB instead of 98 MB) and checks
             // what it got against this number before handing it to the installer.
@@ -223,10 +251,12 @@ jobs:
               version: app.expo.version,
               commit: process.env.GITHUB_SHA,
               builtAt: new Date().toISOString(),
-              apkUrl: `${base}/el3abha.apk`,
-              apkSize: size("/tmp/el3abha.apk"),
-              apkArm64Url: `${base}/el3abha-arm64.apk`,
-              apkArm64Size: size("/tmp/el3abha-arm64.apk"),
+              apkName: apk,
+              apkUrl: `${base}/${apk}`,
+              apkSize: size(`/tmp/${apk}`),
+              apkArm64Name: arm64,
+              apkArm64Url: `${base}/${arm64}`,
+              apkArm64Size: size(`/tmp/${arm64}`),
             }, null, 2) + "\n");
           '
           cat /tmp/version.json
