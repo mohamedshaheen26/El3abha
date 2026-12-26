@@ -13,6 +13,7 @@ import {
 import Svg, { Path } from "react-native-svg";
 
 import { defaultAvatarKey } from "@/lib/avatar";
+import { letterCount } from "@/lib/wordLetters";
 import { Avatar } from "@/ui/Avatar";
 import { drawCategoryLabel } from "@/constants/drawCategories";
 import { useLanguage } from "@/providers/LanguageProvider";
@@ -251,10 +252,25 @@ function TopBar({
 }) {
   const { t } = useLanguage();
   const { colors, isDark, toggleScheme } = useTheme();
-  const word =
-    state.is_drawer && state.word
-      ? state.word
-      : "•".repeat(state.letter_count ?? 0);
+  // The word is the drawer's (and everyone's once the round is over). Everyone
+  // else gets the mask: one group of dots per word, with the gap a space stands
+  // for between them, so a two-word word never reads as more letters than it has.
+  const revealed = state.is_drawer && state.word ? state.word : null;
+  const groups = revealed
+    ? []
+    : state.word_groups && state.word_groups.length > 0
+      ? state.word_groups
+      : state.letter_count != null
+        ? [state.letter_count]
+        : [];
+  // Letters only, whichever way the count arrived: the groups the server sent,
+  // the word itself, or a count from a server that still counts the space.
+  const letters =
+    state.word_groups && state.word_groups.length > 0
+      ? state.word_groups.reduce((total, group) => total + group, 0)
+      : revealed
+        ? letterCount(revealed)
+        : state.letter_count;
   const row = { flexDirection: "row" as const, alignItems: "center" as const };
   const timer = (
     <View
@@ -342,15 +358,45 @@ function TopBar({
           {t("drawWordIs")}
         </AppText>
       )}
-      <AppText
-        variant={isDesktop ? "titleLg" : "titleMd"}
-        tone="accent"
-        numberOfLines={1}
-        style={{ flexShrink: 1 }}
-      >
-        {word || "…"}
-      </AppText>
-      {state.letter_count != null && (
+      {revealed ? (
+        <AppText
+          variant={isDesktop ? "titleLg" : "titleMd"}
+          tone="accent"
+          numberOfLines={1}
+          style={{ flexShrink: 1 }}
+        >
+          {revealed}
+        </AppText>
+      ) : groups.length > 0 ? (
+        <View
+          style={{
+            ...row,
+            gap: isDesktop ? 12 : 7,
+            flexShrink: 1,
+          }}
+        >
+          {groups.map((count, index) => (
+            <AppText
+              key={index}
+              variant={isDesktop ? "titleLg" : "titleMd"}
+              tone="accent"
+              numberOfLines={1}
+            >
+              {"•".repeat(count)}
+            </AppText>
+          ))}
+        </View>
+      ) : (
+        <AppText
+          variant={isDesktop ? "titleLg" : "titleMd"}
+          tone="accent"
+          numberOfLines={1}
+          style={{ flexShrink: 1 }}
+        >
+          …
+        </AppText>
+      )}
+      {letters != null && (
         <AppText
           variant={isDesktop ? "monoMd" : "labelSm"}
           tone="muted"
@@ -365,8 +411,8 @@ function TopBar({
           }
         >
           {isDesktop
-            ? t("drawLetters", { count: state.letter_count })
-            : `(${state.letter_count})`}
+            ? t("drawLetters", { count: letters })
+            : `(${letters})`}
         </AppText>
       )}
     </View>
@@ -1204,7 +1250,7 @@ function PickSheet({
                   style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
                 >
                   <AppText variant="labelMd" tone="muted">
-                    {t("drawLetters", { count: candidate.normalized.length })}
+                    {t("drawLetters", { count: letterCount(candidate.normalized) })}
                   </AppText>
                   <Chip
                     label={drawCategoryLabel(candidate.category, language)}
@@ -1261,7 +1307,7 @@ function PickSheet({
               />
               <View style={{ flex: 1 }} />
               <AppText variant="labelMd" tone="muted">
-                {t("drawLetters", { count: candidate.normalized.length })}
+                {t("drawLetters", { count: letterCount(candidate.normalized) })}
               </AppText>
             </View>
             <AppText variant="headlineMd" align="center">
