@@ -25,6 +25,7 @@ import {
 import { installFocusRing } from "@/lib/focusRing";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { AuthGate } from "@/features/auth/AuthGate";
+import { AudioProvider } from "@/providers/AudioProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { LanguageProvider, useLanguage } from "@/providers/LanguageProvider";
 import { colors } from "@/theme";
@@ -58,7 +59,9 @@ export default function RootLayout() {
       <ThemeProvider>
         <LanguageProvider>
           <AuthProvider>
-            <AppShell fontsLoaded={fontsLoaded} />
+            <AudioProvider>
+              <AppShell fontsLoaded={fontsLoaded} />
+            </AudioProvider>
           </AuthProvider>
         </LanguageProvider>
       </ThemeProvider>

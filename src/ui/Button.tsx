@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import { playSound } from "@/lib/audio";
 import { AppText } from "@/ui/AppText";
 import { Icon, type IconName } from "@/ui/Icon";
 import { radius, spacing } from "@/theme";
@@ -60,7 +61,15 @@ export function Button({
     <Pressable
       accessibilityRole='button'
       accessibilityLabel={label}
-      onPress={disabled || loading ? undefined : onPress}
+      onPress={
+        disabled || loading
+          ? undefined
+          : () => {
+              // Every button in the app answers a press the same way.
+              playSound("tap");
+              onPress?.();
+            }
+      }
       disabled={disabled || loading}
       style={({ pressed }) => [
         {

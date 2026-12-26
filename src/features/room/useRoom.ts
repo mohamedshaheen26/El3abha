@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { playSound } from "@/lib/audio";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 import {
@@ -142,6 +143,8 @@ export function useRoom() {
           (player) => !now.has(player.user_id) && player.user_id !== user.id,
         );
 
+        if (joined.length) playSound("join");
+
         if (joined.length === 1) {
           showToast(t("playerJoined", { name: joined[0].display_name }), {
             icon: "person-add",
@@ -153,6 +156,8 @@ export function useRoom() {
             key: "room-join",
           });
         }
+
+        if (left.length) playSound("leave");
 
         if (left.length === 1) {
           showToast(t("playerLeft", { name: left[0].display_name }), {
@@ -416,6 +421,7 @@ export function useRoom() {
       // The roster says he left, which is true but not why. The host is the one
       // who took him out, so he is told that in the same line the leave message
       // would have used instead of on top of it.
+      playSound("leave");
       showToast(t("playerRemoved", { name }), {
         icon: "person-remove",
         key: "room-leave",
