@@ -89,11 +89,16 @@ export function useRoom() {
     try {
       const isMember = await isRoomMember(id, user.id);
 
+      // Being taken out of the room is a way out, not a message to sit and
+      // read: he is sent home, where the reason is said over the page. Standing
+      // in a room he is no longer a member of, with a list that still shows him
+      // in it, is what it looked like before.
       if (!isMember) {
         if (!kickedRef.current) {
           kickedRef.current = true;
           setKicked(true);
-          setError("تم إخراجك من الغرفة");
+          showToast(t("kickedFromRoom"), { tone: "error" });
+          router.replace("/play");
         }
 
         return;
