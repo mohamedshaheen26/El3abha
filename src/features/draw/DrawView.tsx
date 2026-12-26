@@ -1,4 +1,11 @@
-import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Modal,
   PanResponder,
@@ -10,13 +17,13 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Ellipse, Path, Polygon, Rect } from "react-native-svg";
 
 import { defaultAvatarKey } from "@/lib/avatar";
 import { letterCount } from "@/lib/wordLetters";
 import { Avatar } from "@/ui/Avatar";
 import { drawCategoryLabel } from "@/constants/drawCategories";
-import { useLanguage } from "@/providers/LanguageProvider";
+import { useLanguage, type TranslationKey } from "@/providers/LanguageProvider";
 import { fonts, radius, spacing } from "@/theme";
 import { useIsDesktop } from "@/theme/breakpoints";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -28,11 +35,15 @@ import { Screen } from "@/ui/Screen";
 import { useErrorToast } from "@/ui/Toast";
 
 import type { DrawRoundState } from "@/services/drawGuess";
-import type { Stroke } from "./useDrawCanvas";
+import type { ShapeKind, Stroke } from "./useDrawCanvas";
 
 export type DrawViewProps = {
   state: DrawRoundState;
   strokes: Stroke[];
+  // The paper under the strokes: white, or the colour the drawer filled it with.
+  bg: string;
+  canUndo: boolean;
+  canRedo: boolean;
   remaining: number;
   pickSecondsLeft: number;
   feedback: string;
@@ -45,7 +56,16 @@ export type DrawViewProps = {
   onSwap: () => void;
   onGuess: (text: string) => void;
   onClear: () => void;
-  onBeginStroke: (x: number, y: number, color: string, width: number) => void;
+  onFill: (color: string) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  onBeginStroke: (
+    x: number,
+    y: number,
+    color: string,
+    width: number,
+    shape?: ShapeKind,
+  ) => void;
   onExtendStroke: (x: number, y: number) => void;
   onEndStroke: () => void;
   exitDialogOpen?: boolean;
@@ -55,9 +75,6 @@ export type DrawViewProps = {
 const clock = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
-// The design draws on white paper in both themes, so the pen starts dark and the
-// paper never follows the palette.
-const PAPER = "#FFFFFF";
 // The ended round's reveal: a dark panel on the white paper. The paper never
 // follows the palette, so the panel carries the dark theme's own colours instead
 // of reading them from useTheme, and the scrim behind it pushes the drawing back
@@ -73,8 +90,11 @@ const REVEAL_RULE = "rgba(255,255,255,0.10)";
 // each. The phone gets the same three as the desktop, in the same order.
 const PEN_WIDTHS = [3, 6, 12];
 const PEN_DOTS = [6, 10, 16];
+// The eight swatches the design carries, in its order. White is one of them: it
+// is what a stroke has to be painted with to read on a filled background.
 const PEN_COLORS = [
   "#171A21",
+  "#FFFFFF",
   "#7A0026",
   "#006A63",
   "#2563EB",
@@ -510,12 +530,51 @@ function TopBar({
   );
 }
 
+type DrawTool = "brush" | "line" | "rect" | "circle" | "triangle" | "fill" | "eraser";
+
+// The tools in the order the design shows them. A brush and an eraser lay down a
+// trail; a fill repaints the paper; the rest are dragged out between two corners
+// and travel to the other players as a two-point stroke of that kind.
+const TOOLS: {
+  id: DrawTool;
+  icon: IconName;
+  label: TranslationKey;
+  shape?: ShapeKind;
+}[] = [
+  { id: "brush", icon: "brush", label: "drawToolBrush" },
+  { id: "line", icon: "horizontal-rule", label: "drawToolLine", shape: "line" },
+  { id: "rect", icon: "crop-square", label: "drawToolRect", shape: "rect" },
+  { id: "circle", icon: "circle", label: "drawToolCircle", shape: "ellipse" },
+  { id: "triangle", icon: "change-history", label: "drawToolTriangle", shape: "triangle" },
+  { id: "fill", icon: "format-color-fill", label: "drawFillBackground" },
+  { id: "eraser", icon: "auto-fix-high", label: "drawEraser" },
+];
+
+// The eight swatches, in the design's order, each with the word a screen reader
+// reads out for it.
+const COLOR_LABELS: Record<string, TranslationKey> = {
+  "#171A21": "drawColorBlack",
+  "#FFFFFF": "drawColorWhite",
+  "#7A0026": "drawColorMaroon",
+  "#006A63": "drawColorTeal",
+  "#2563EB": "drawColorBlue",
+  "#D97706": "drawColorAmber",
+  "#DC2626": "drawColorRed",
+  "#16A34A": "drawColorGreen",
+};
+
 function CanvasCard({
   state,
   strokes,
+  bg,
   pen,
   canDraw,
+  canUndo,
+  canRedo,
   onPen,
+  onFill,
+  onUndo,
+  onRedo,
   onBeginStroke,
   onExtendStroke,
   onEndStroke,
@@ -525,13 +584,12 @@ function CanvasCard({
   canDraw: boolean;
   onPen: (color: string) => void;
 }) {
-  const { t } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
   const { height: viewportHeight } = useWindowDimensions();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [penWidth, setPenWidth] = useState(6);
-  const [erasing, setErasing] = useState(false);
+  const [tool, setTool] = useState<DrawTool>("brush");
 
   const toGrid = (x: number, y: number) => {
     if (size.width <= 0 || size.height <= 0) return null;
@@ -553,13 +611,22 @@ function CanvasCard({
             event.nativeEvent.locationY,
           );
 
-          if (point)
-            onBeginStroke(
-              point[0],
-              point[1],
-              erasing ? PAPER : pen,
-              erasing ? 18 : penWidth,
-            );
+          if (!point) return;
+
+          // Filling the background repaints the whole paper, so it is one press
+          // and no drag.
+          if (tool === "fill") {
+            onFill(pen);
+            return;
+          }
+
+          onBeginStroke(
+            point[0],
+            point[1],
+            tool === "eraser" ? bg : pen,
+            tool === "eraser" ? Math.max(penWidth * 2, 14) : penWidth,
+            TOOLS.find(({ id }) => id === tool)?.shape,
+          );
         },
         onPanResponderMove: (event) => {
           const point = toGrid(
@@ -580,9 +647,11 @@ function CanvasCard({
       onBeginStroke,
       onExtendStroke,
       onEndStroke,
+      onFill,
       pen,
       penWidth,
-      erasing,
+      tool,
+      bg,
     ],
   );
 
@@ -596,6 +665,62 @@ function CanvasCard({
     }
 
     return d;
+  };
+
+  // A stroke is either a trail or a shape between two corners. The shape is
+  // drawn from its two points, so what the drawer previews and what every other
+  // player receives are the same record.
+  const shapeFor = (stroke: Stroke) => {
+    const paint = {
+      stroke: stroke.c,
+      strokeWidth: stroke.w,
+      fill: "none",
+      strokeLinecap: "round" as const,
+      strokeLinejoin: "round" as const,
+    };
+
+    if (!stroke.t || stroke.t === "line" || stroke.p.length < 4) {
+      return <Path key={stroke.k} d={pathFor(stroke)} {...paint} />;
+    }
+
+    const x0 = (stroke.p[0] / 1000) * size.width;
+    const y0 = (stroke.p[1] / 1000) * size.height;
+    const x1 = (stroke.p[2] / 1000) * size.width;
+    const y1 = (stroke.p[3] / 1000) * size.height;
+
+    if (stroke.t === "rect") {
+      return (
+        <Rect
+          key={stroke.k}
+          x={Math.min(x0, x1)}
+          y={Math.min(y0, y1)}
+          width={Math.abs(x1 - x0)}
+          height={Math.abs(y1 - y0)}
+          {...paint}
+        />
+      );
+    }
+
+    if (stroke.t === "ellipse") {
+      return (
+        <Ellipse
+          key={stroke.k}
+          cx={(x0 + x1) / 2}
+          cy={(y0 + y1) / 2}
+          rx={Math.abs(x1 - x0) / 2}
+          ry={Math.abs(y1 - y0) / 2}
+          {...paint}
+        />
+      );
+    }
+
+    return (
+      <Polygon
+        key={stroke.k}
+        points={`${(x0 + x1) / 2},${y0} ${x1},${y1} ${x0},${y1}`}
+        {...paint}
+      />
+    );
   };
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -621,7 +746,7 @@ function CanvasCard({
           maxHeight: isDesktop ? undefined : Math.max(140, viewportHeight - 160),
           ...(Platform.OS === "web" && canDraw ? { touchAction: "none" as const } : {}),
           width: "100%",
-          backgroundColor: PAPER,
+          backgroundColor: bg,
           borderWidth: 1,
           borderColor: colors.outlineVariant,
           borderRadius: 20,
@@ -637,17 +762,7 @@ function CanvasCard({
             pointerEvents="none"
             style={{ position: "absolute", top: 0, left: 0 }}
           >
-            {strokes.map((stroke) => (
-              <Path
-                key={stroke.k}
-                d={pathFor(stroke)}
-                stroke={stroke.c}
-                strokeWidth={stroke.w}
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ))}
+            {strokes.map(shapeFor)}
           </Svg>
         ) : null}
 
@@ -672,152 +787,308 @@ function CanvasCard({
         ) : null}
       </View>
 
-      {state.is_drawer && state.phase === "drawing" && (
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 8,
-            paddingTop: isDesktop ? 4 : 0,
+      {state.is_drawer && state.phase === "drawing" ? (
+        <Toolbar
+          tool={tool}
+          onTool={setTool}
+          pen={pen}
+          onPen={(color) => {
+            onPen(color);
+            // Picking a colour is a request to draw with it, so an eraser
+            // standing in the way steps aside.
+            if (tool === "eraser") setTool("brush");
           }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            {(isDesktop ? PEN_COLORS : PEN_COLORS.slice(0, 5)).map((color) => (
-              <Pressable
-                key={color}
-                accessibilityRole="button"
-                accessibilityLabel={color}
-                accessibilityState={{ selected: !erasing && pen === color }}
-                onPress={() => {
-                  onPen(color);
-                  setErasing(false);
-                }}
-                style={{
-                  width: isDesktop ? 32 : 28,
-                  height: isDesktop ? 32 : 28,
-                  borderRadius: radius.full,
-                  backgroundColor: color,
-                  borderWidth: !erasing && pen === color ? 2 : 1,
-                  borderColor:
-                    !erasing && pen === color
-                      ? colors.accentText
-                      : colors.outlineVariant,
-                }}
-              />
-            ))}
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: isDesktop ? 8 : 6,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 4,
-                padding: isDesktop ? 4 : 3,
-                borderRadius: 20,
-                backgroundColor: colors.containerLow,
-                borderWidth: 1,
-                borderColor: colors.outlineVariant,
-              }}
-            >
-              {PEN_WIDTHS.map((width, index) => (
-                <Pressable
-                  key={width}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("drawBrushSize", { width })}
-                  accessibilityState={{ selected: penWidth === width }}
-                  onPress={() => setPenWidth(width)}
-                  style={{
-                    width: isDesktop ? 32 : 30,
-                    height: isDesktop ? 32 : 30,
-                    borderRadius: 12,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    backgroundColor:
-                      penWidth === width ? colors.primary : "transparent",
-                  }}
-                >
-                  <View
-                    style={{
-                      width: PEN_DOTS[index],
-                      height: PEN_DOTS[index],
-                      borderRadius: radius.full,
-                      backgroundColor:
-                        penWidth === width
-                          ? colors.onPrimary
-                          : colors.onSurface,
-                    }}
-                  />
-                </Pressable>
-              ))}
-            </View>
-            <ToolButton
-              compact={!isDesktop}
-              icon="auto-fix-high"
-              label={t("drawEraser")}
-              selected={erasing}
-              onPress={() => setErasing((current) => !current)}
-            />
-            <ToolButton
-              compact={!isDesktop}
-              icon="delete-sweep"
-              label={t("drawClear")}
-              onPress={onClear}
-            />
-          </View>
-        </View>
-      )}
+          penWidth={penWidth}
+          onPenWidth={setPenWidth}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          onUndo={onUndo}
+          onRedo={onRedo}
+          onClear={onClear}
+        />
+      ) : null}
     </Card>
   );
 }
 
-function ToolButton({
-  icon,
+// One rounded container for a run of square buttons, the way the design groups
+// the tools, the widths and the history.
+function ToolGroup({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+
+  return (
+    <View
+      style={{
+        // The page itself turns round in Arabic (dir="rtl" on the root), so a
+        // plain row already reads the group in the mockup's order there.
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 2,
+        padding: 4,
+        borderRadius: radius.lg,
+        backgroundColor: colors.containerLow,
+        borderWidth: 1,
+        borderColor: colors.outlineVariant,
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+function SquareButton({
+  side,
   label,
-  onPress,
-  compact,
   selected,
+  disabled,
+  bordered,
+  onPress,
+  children,
 }: {
-  icon: IconName;
+  side: number;
   label: string;
-  onPress: () => void;
-  compact?: boolean;
   selected?: boolean;
+  disabled?: boolean;
+  bordered?: boolean;
+  onPress: () => void;
+  children: ReactNode;
 }) {
   const { colors } = useTheme();
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
+      onPress={onPress}
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing.xs,
-        paddingHorizontal: compact ? 8 : spacing.sm,
-        paddingVertical: compact ? 7 : 6,
+        width: side,
+        height: side,
         borderRadius: radius.md,
-        backgroundColor: selected ? colors.container : colors.containerLow,
-        borderWidth: 1,
-        borderColor: colors.outlineVariant,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: selected
+          ? colors.primary
+          : bordered
+            ? colors.containerLow
+            : "transparent",
+        borderWidth: bordered ? 1 : 0,
+        borderColor: bordered ? colors.outlineVariant : undefined,
+        opacity: disabled ? 0.4 : 1,
       }}
     >
-      <Icon name={icon} size={compact ? 17 : 15} tone="muted" />
-      {compact ? null : (
-        <AppText variant="labelMd" tone="muted">
-          {label}
-        </AppText>
-      )}
+      {children}
     </Pressable>
+  );
+}
+
+// The drawer's whole toolbar. The desktop puts the colours on one side and the
+// tools, the widths and the history on the other; the phone splits it in two
+// rows, tools and history first, colours and widths under them.
+function Toolbar({
+  tool,
+  onTool,
+  pen,
+  onPen,
+  penWidth,
+  onPenWidth,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+  onClear,
+}: {
+  tool: DrawTool;
+  onTool: (tool: DrawTool) => void;
+  pen: string;
+  onPen: (color: string) => void;
+  penWidth: number;
+  onPenWidth: (width: number) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  onClear: () => void;
+}) {
+  const { t } = useLanguage();
+  const { colors } = useTheme();
+  const isDesktop = useIsDesktop();
+  const side = isDesktop ? 32 : 28;
+  const swatch = isDesktop ? 28 : 24;
+  const iconSize = isDesktop ? 17 : 16;
+
+  const tools = (
+    <ToolGroup>
+      {TOOLS.map((item) => (
+        <SquareButton
+          key={item.id}
+          side={side}
+          label={t(item.label)}
+          selected={tool === item.id}
+          onPress={() => onTool(item.id)}
+        >
+          <Icon
+            name={item.icon}
+            size={iconSize}
+            color={tool === item.id ? colors.onPrimary : colors.onSurface}
+          />
+        </SquareButton>
+      ))}
+    </ToolGroup>
+  );
+
+  const widths = (
+    <ToolGroup>
+      {PEN_WIDTHS.map((width, index) => (
+        <SquareButton
+          key={width}
+          side={side}
+          label={t("drawBrushSize", { width })}
+          selected={penWidth === width}
+          onPress={() => onPenWidth(width)}
+        >
+          <View
+            style={{
+              width: PEN_DOTS[index],
+              height: PEN_DOTS[index],
+              borderRadius: radius.full,
+              backgroundColor: penWidth === width ? colors.onPrimary : colors.onSurface,
+            }}
+          />
+        </SquareButton>
+      ))}
+    </ToolGroup>
+  );
+
+  const history = (
+    <>
+      <SquareButton
+        side={side}
+        label={t("drawUndo")}
+        bordered={!isDesktop}
+        disabled={!canUndo}
+        onPress={onUndo}
+      >
+        <Icon name="undo" size={iconSize} color={colors.onSurface} />
+      </SquareButton>
+      <SquareButton
+        side={side}
+        label={t("drawRedo")}
+        bordered={!isDesktop}
+        disabled={!canRedo}
+        onPress={onRedo}
+      >
+        <Icon name="redo" size={iconSize} color={colors.onSurface} />
+      </SquareButton>
+      <SquareButton side={side} label={t("drawClear")} bordered={!isDesktop} onPress={onClear}>
+        <Icon name="delete-sweep" size={iconSize} color={colors.accentText} />
+      </SquareButton>
+    </>
+  );
+
+  const swatches = (
+    // The colours and the tools share one row on the desktop, so the eight
+    // swatches leave the tools the room they need to stay on that row.
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      {PEN_COLORS.map((color) => {
+        const active = pen === color;
+
+        return (
+          <Pressable
+            key={color}
+            accessibilityRole="button"
+            accessibilityLabel={t(COLOR_LABELS[color])}
+            accessibilityState={{ selected: active }}
+            onPress={() => onPen(color)}
+            style={{
+              // The halo is the press target around the dot. On the desktop the
+              // eight of them share the row with the tools, so it keeps a
+              // tighter ring there; the phone has the room for the wider one.
+              width: swatch + (isDesktop ? 4 : 8),
+              height: swatch + (isDesktop ? 4 : 8),
+              borderRadius: radius.full,
+              alignItems: "center",
+              justifyContent: "center",
+              // The selected swatch wears the design's ring: a halo of the brand
+              // colour around the dot.
+              backgroundColor: active ? withAlpha(colors.primary, 0.3) : "transparent",
+            }}
+          >
+            <View
+              style={{
+                width: swatch,
+                height: swatch,
+                borderRadius: radius.full,
+                backgroundColor: color,
+                borderWidth: active ? 2 : 1,
+                borderColor: active ? colors.accentText : colors.outlineVariant,
+              }}
+            />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  if (isDesktop) {
+    return (
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          rowGap: 8,
+          columnGap: 6,
+          paddingTop: 4,
+        }}
+      >
+        {swatches}
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
+          {tools}
+          {widths}
+          <ToolGroup>{history}</ToolGroup>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ gap: 10 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 6,
+        }}
+      >
+        {tools}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>{history}</View>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          // Eight colours and three widths do not fit across a 390 phone at the
+          // design's sizes, so the row wraps instead of running past the screen
+          // edge and cutting a width off. Wider phones still keep them on one
+          // line.
+          flexWrap: "wrap",
+          rowGap: 8,
+          columnGap: 8,
+          paddingTop: 10,
+          borderTopWidth: 1,
+          borderTopColor: colors.outlineVariant,
+        }}
+      >
+        {swatches}
+        {widths}
+      </View>
+    </View>
   );
 }
 

@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { drawFixture } from "@/features/draw/previewFixtures";
 import { DrawView } from "@/features/draw/DrawView";
 import { useIsDesktop } from "@/theme/breakpoints";
-import type { Stroke } from "@/features/draw/useDrawCanvas";
+import { PAPER, type Stroke } from "@/features/draw/useDrawCanvas";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 
 // A dev-only route that renders one state of the draw round from a fixture, so
@@ -62,6 +62,9 @@ export default function DrawPreviewScreen() {
         strokes={
           state.phase === "choosing" ? [] : bicycle(desktop)
         }
+        bg={PAPER}
+        canUndo={false}
+        canRedo={false}
         remaining={54}
         pickSecondsLeft={9}
         feedback={
@@ -82,6 +85,9 @@ export default function DrawPreviewScreen() {
         onSwap={() => {}}
         onGuess={() => {}}
         onClear={() => {}}
+        onFill={() => {}}
+        onUndo={() => {}}
+        onRedo={() => {}}
         onBeginStroke={() => {}}
         onExtendStroke={() => {}}
         onEndStroke={() => {}}

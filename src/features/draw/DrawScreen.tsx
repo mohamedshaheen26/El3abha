@@ -215,6 +215,9 @@ export function DrawScreen() {
       <DrawView
         state={state}
         strokes={canvas.strokes}
+        bg={canvas.bg}
+        canUndo={canvas.canUndo}
+        canRedo={canvas.canRedo}
         remaining={remaining}
         pickSecondsLeft={pickSecondsLeft}
         feedback={feedback}
@@ -227,6 +230,9 @@ export function DrawScreen() {
         onSwap={() => void swap()}
         onGuess={(text) => void guess(text)}
         onClear={canvas.clear}
+        onFill={canvas.fill}
+        onUndo={canvas.undo}
+        onRedo={canvas.redo}
         onBeginStroke={canvas.beginStroke}
         onExtendStroke={canvas.extendStroke}
         onEndStroke={canvas.endStroke}
