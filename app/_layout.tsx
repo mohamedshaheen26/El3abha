@@ -73,8 +73,8 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
   // An error that escaped React entirely still lands here, and the screen it
   // draws keeps the app open with the details on it.
   const [fatal, setFatal] = useState<Error | null>(null);
-  // A newer APK on the release page is pulled in and offered here, over any
-  // screen, so an installed app never waits for someone to send it a file.
+  // A newer build on the release page is offered here, over any screen, so an
+  // installed app never waits for someone to send it a file.
   const update = useAppUpdate();
 
   useEffect(() => subscribeFatalError(setFatal), []);
@@ -110,14 +110,7 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
           <Stack.Screen name="game/[id]" options={{ gestureEnabled: false }} />
         </Stack>
       </ErrorBoundary>
-      <UpdateDialog
-        state={update.state}
-        onUpdate={update.update}
-        onAllow={update.allow}
-        onRetry={update.retry}
-        onDismiss={update.dismiss}
-        onLater={update.later}
-      />
+      <UpdateDialog state={update.state} onDownload={update.download} onLater={update.later} />
     </View>
   );
 }

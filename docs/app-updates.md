@@ -1,8 +1,9 @@
 # In-app updates
 
-An installed app finds its own update, pulls the APK down in the background and
-offers one button, «تحديث», that opens the Android install screen. No file is
-sent by hand and the download link never changes.
+An installed app finds its own update, offers one card, «فيه تحديث جديد», and its
+one button opens the site's download page in the browser. From there the APK is a
+normal browser download and Android's own install screen does the rest. No file is
+sent by hand, and the download link never changes.
 
 ## What happens after a merge to `main`
 
@@ -12,77 +13,39 @@ sent by hand and the download link never changes.
    only ever goes up, which is what Android needs to install over an older app.
 3. `expo prebuild` and gradle build the APK, signed with the same key as every
    previous build (see below).
-4. The fixed release `apk-latest` gets four assets, replaced in place:
-   - `el3abha.apk` - the universal APK, works on any phone
-   - `el3abha-arm64.apk` - the same build for 64-bit ARM phones, less than half the size
+4. The fixed release `apk-latest` gets three assets, replaced in place:
+   - `el3abha.apk` - the universal APK, the one the download page hands out
+   - `el3abha-arm64.apk` - the smaller 64-bit build for manual downloads
    - `version.json` - what the installed app compares itself against
 5. On the next launch the app waits 1.5 s, reads `version.json`, compares its own
    `versionCode` with the published one, and when the published one is higher it
-   downloads an APK into its cache and shows the dialog.
+   shows the card. «تحميل» opens
+   `https://yalla-nel3ab-starter.vercel.app/download` in the browser; «بعدين» holds
+   the card off for a day.
 
-`version.json` is written by the same job that uploads the APKs, so it cannot
+The card never downloads or installs anything itself. The download is the browser's
+and the install is Android's, which is why the app needs no install permission and
+handles no file.
+
+`version.json` is written by the same job that uploads the APK, so it cannot
 describe a build that is not the one at the download link. It is read as a plain
 release file, not through the GitHub API, which would rate-limit the check.
-
-```json
-{
-  "versionCode": 1130,
-  "version": "1.0.0",
-  "commit": "8261cd1...",
-  "builtAt": "2026-12-22T18:10:04.627Z",
-  "apkUrl": ".../apk-latest/el3abha.apk",
-  "apkSize": 98251929,
-  "apkArm64Url": ".../apk-latest/el3abha-arm64.apk",
-  "apkArm64Size": 37214001
-}
-```
-
-## The download
-
-- A 64-bit ARM phone takes `el3abha-arm64.apk` (37 MB); anything else takes the
-  universal one (98 MB). `expo-device` reports the phone's ABIs.
-- The file is checked against the published size before it is offered. A download
-  that stopped early, or a page served instead of the file, is exactly what the
-  installer answers with "there was a problem parsing the package", so a wrong
-  size is deleted and the dialog says the download failed instead.
-- A download that finished on an earlier launch is reused, keyed by versionCode
-  and ABI, so a retry does not pull the file again.
-
-## The install
-
-Android never lets an app install a package by itself. The most it can do is open
-the install screen with the file, which is what «تحديث» does: the cached APK goes
-through the FileProvider's `content://` address with a read grant, and the system
-installer takes over.
-
-Two things can stop the install there, and the card handles both:
-
-- **"Not allowed to install unknown apps."** Android 8 and later need the player
-  to allow installs from this app once. When the app comes back without a new
-  version, the card switches to «اسمح بالتثبيت», which opens that exact switch
-  (`android.settings.MANAGE_UNKNOWN_APP_SOURCES` for `com.example.el3abha`).
-  Coming back from it puts the button back to «تحديث».
-- **The install was cancelled or refused.** Same card, same way back.
-
-When the version does change, the card says «تم التحديث» and asks for the app to
-be reopened. Android usually restarts the app by itself at that point.
 
 ## What a build needs (already wired)
 
 | Piece | Why |
 | --- | --- |
 | `expo-application` | The app reads its own installed `versionCode` and version name |
-| `expo-device` | Which ABIs the phone has, to choose the small APK |
-| `expo-file-system` | Downloads the APK into the app cache, and turns the path into a `content://` address |
-| `expo-intent-launcher` | Opens the system installer, and the "allow installs" settings page |
-| `android.permissions: ["REQUEST_INSTALL_PACKAGES"]` in `app.json` | Without it Android refuses the install intent |
-| FileProvider | `expo-file-system` declares its own (`${applicationId}.FileSystemFileProvider`), and its paths cover `cache-path` |
+| `expo-linking` | Opens the download page in the browser |
+| `src/lib/site.ts` | The site address the download page hangs off; `EXPO_PUBLIC_SITE_URL` moves it |
 
-The code is in `src/lib/appUpdate.ts` (version, download, install),
-`src/lib/useAppUpdate.ts` (when to check, and what coming back from the installer
-means) and `src/ui/UpdateDialog.tsx` (the card).
-`/dev/update-dialog?state=downloading|ready|blocked|failed|done&theme=light`
-renders the card in each state at phone width.
+Nothing else: no file system, no intent launcher, no
+`REQUEST_INSTALL_PACKAGES` permission.
+
+The code is in `src/lib/appUpdate.ts` (version, download page address),
+`src/lib/useAppUpdate.ts` (when to check) and `src/ui/UpdateDialog.tsx` (the card).
+`/dev/update-dialog?state=available|blocked&theme=light` renders the card in both
+states for a look at phone width.
 
 ## Signing: the same key on every build
 
@@ -102,8 +65,8 @@ keep that from happening:
 
 The template keystore is the standard Expo debug key. It is stable, but it is
 also public: anyone who has it can sign an APK that Android would accept as an
-update to this app. To use a private key instead, create one once and put it in
-a repository secret:
+update to this app. To use a private key instead, create one once and put it in a
+repository secret:
 
 ```bash
 keytool -genkeypair -v -keystore el3abha-release.keystore \
@@ -122,8 +85,8 @@ and everyone who already has the app uninstalls it once.
 ## What this does not do
 
 - **No silent install.** Android always shows the install screen for an APK that
-  did not come from Play. Silent background updates need Google Play, which is
-  out of scope for now.
+  did not come from Play. Silent background updates need Google Play (internal
+  testing is enough), which is a separate decision.
 - **No OTA JavaScript updates.** `expo-updates` would let a JS-only change arrive
   without a new APK, but it needs an Expo account and project (`eas init`,
   `EXPO_TOKEN`) or a self-hosted update server, and it adds a second update path
