@@ -23,7 +23,7 @@ the app version, so the file lands on the phone as `El3abha-1.0.0.apk`.
 5. On the next launch the app waits 1.5 s, reads `version.json`, compares its own
    `versionCode` with the published one, and when the published one is higher it
    shows the card. «تحميل» opens
-   `https://yalla-nel3ab-starter.vercel.app/download` in the browser; «بعدين» holds
+   `https://el3abha-eg.vercel.app/download` in the browser; «بعدين» holds
    the card off for a day.
 
 The card never downloads or installs anything itself. The download is the browser's
