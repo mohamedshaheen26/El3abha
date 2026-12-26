@@ -1,3 +1,5 @@
+> Copyright (c) 2026 Mohamed Shaheen. All rights reserved. This code is proprietary and is not licensed for reuse, copying or redistribution. See LICENSE.
+
 # العبها! — El3abha
 
 Party games to play online with your friends. One Expo app runs on Android, iOS and
