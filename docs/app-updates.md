@@ -3,7 +3,8 @@
 An installed app finds its own update, offers one card, «فيه تحديث جديد», and its
 one button opens the site's download page in the browser. From there the APK is a
 normal browser download and Android's own install screen does the rest. No file is
-sent by hand, and the download link never changes.
+sent by hand. The download page keeps its address; the APK's own file name follows
+the app version, so the file lands on the phone as `El3abha-1.0.0.apk`.
 
 ## What happens after a merge to `main`
 
@@ -13,9 +14,11 @@ sent by hand, and the download link never changes.
    only ever goes up, which is what Android needs to install over an older app.
 3. `expo prebuild` and gradle build the APK, signed with the same key as every
    previous build (see below).
-4. The fixed release `apk-latest` gets three assets, replaced in place:
-   - `el3abha.apk` - the universal APK, the one the download page hands out
-   - `el3abha-arm64.apk` - the smaller 64-bit build for manual downloads
+4. The fixed release `apk-latest` gets three assets. The APK file names carry
+   the version from `app.json`, so the browser saves `El3abha-1.0.0.apk`, and the
+   assets of an older version are removed in the same run:
+   - `El3abha-<version>.apk` - the universal APK, the one the download page hands out
+   - `El3abha-<version>-arm64.apk` - the smaller 64-bit build for manual downloads
    - `version.json` - what the installed app compares itself against
 5. On the next launch the app waits 1.5 s, reads `version.json`, compares its own
    `versionCode` with the published one, and when the published one is higher it

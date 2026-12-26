@@ -6,7 +6,7 @@
 // visitor sees: "/", "/games", "/download" and "/faq". vercel.json maps those
 // clean URLs to the files and sends every other path to /app.html, which is why
 // a room link like /room/<id> still opens the app directly.
-import { copyFileSync, cpSync, existsSync, readdirSync, renameSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -36,8 +36,32 @@ if (existsSync(join(dist, "app.html"))) {
 
 renameSync(shell, join(dist, "app.html"));
 
+// The APK the pages link to is named after the app version, so a download lands
+// on the phone as El3abha-1.0.0.apk instead of an anonymous file. The name comes
+// from app.json, the same field the Android workflow names the release asset
+// with, so bumping the version moves both in one step. The pages carry the
+// placeholder __APK_FILE__ where the name belongs.
+const appJson = JSON.parse(readFileSync(join(root, "app.json"), "utf8"));
+const appVersion = String(appJson?.expo?.version ?? "").trim();
+
+if (!appVersion) {
+  console.error("build-landing: app.json has no expo.version, so the APK file name cannot be built.");
+  process.exit(1);
+}
+
+const apkFile = `El3abha-${appVersion}.apk`;
+
 for (const page of PAGES) {
-  copyFileSync(join(landingDir, page), join(dist, page));
+  const target = join(dist, page);
+  copyFileSync(join(landingDir, page), target);
+
+  const filled = readFileSync(target, "utf8").replaceAll("__APK_FILE__", apkFile);
+  writeFileSync(target, filled);
+
+  if (filled.includes("__APK_FILE__")) {
+    console.error(`build-landing: ${page} still holds an unfilled APK file name.`);
+    process.exit(1);
+  }
 }
 
 for (const asset of ASSETS) {
@@ -52,3 +76,4 @@ if (existsSync(images)) cpSync(images, join(dist, "img"), { recursive: true });
 console.log(
   `build-landing: ${PAGES.join(", ")} at /, /games, /download, /faq; app shell at /app.html`,
 );
+console.log(`build-landing: the APK the pages link to is ${apkFile}`);
