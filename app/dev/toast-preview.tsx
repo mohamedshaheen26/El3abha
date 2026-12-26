@@ -12,6 +12,7 @@ import { showToast } from "@/ui/Toast";
 //   /dev/toast-preview?toast=closed&lang=ar
 //   /dev/toast-preview?toast=join&lang=en
 //   /dev/toast-preview?toast=both&lang=ar
+//   /dev/toast-preview?toast=kicked&lang=ar
 export default function ToastPreviewScreen() {
   const params = useLocalSearchParams<{ toast?: string; lang?: string }>();
   const { t, language, toggleLanguage } = useLanguage();
@@ -34,6 +35,13 @@ export default function ToastPreviewScreen() {
 
     if (which === "join") {
       showToast(t("roomNotAccepting"), { tone: "error" });
+      return;
+    }
+
+    // What a player who was removed from a room now lands on: the page, with
+    // the reason said once and nothing left behind claiming he is in a room.
+    if (which === "kicked") {
+      showToast(t("kickedFromRoom"), { tone: "error" });
       return;
     }
 
