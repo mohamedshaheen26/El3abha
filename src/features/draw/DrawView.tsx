@@ -58,12 +58,17 @@ const clock = (seconds: number) =>
 // The design draws on white paper in both themes, so the pen starts dark and the
 // paper never follows the palette.
 const PAPER = "#FFFFFF";
-// Over the drawing, the ended round's reveal still lets the drawing show through.
-// Its text is the light palette's ink: the paper is white in both themes, so the
-// theme's own onSurface would be white on white in the dark one.
-const REVEAL_SCRIM = "rgba(255,255,255,0.9)";
-const REVEAL_INK = "#1E1B1D";
-const REVEAL_INK_MUTED = "#584143";
+// The ended round's reveal: a dark panel on the white paper. The paper never
+// follows the palette, so the panel carries the dark theme's own colours instead
+// of reading them from useTheme, and the scrim behind it pushes the drawing back
+// far enough that the word always wins.
+const REVEAL_SCRIM = "rgba(255,255,255,0.55)";
+const REVEAL_PANEL = "#0F1115";
+const REVEAL_PANEL_BORDER = "rgba(255,255,255,0.12)";
+const REVEAL_LABEL = "#A8B0BE";
+const REVEAL_WORD = "#F1F3F5";
+const REVEAL_NEXT = "#FFB2B9";
+const REVEAL_RULE = "rgba(255,255,255,0.10)";
 // The brush's three widths, thin to thick, and the dot the toolbar shows for
 // each. The phone gets the same three as the desktop, in the same order.
 const PEN_WIDTHS = [3, 6, 12];
@@ -657,11 +662,12 @@ function CanvasCard({
               left: 0,
               alignItems: "center",
               justifyContent: "center",
-              paddingHorizontal: spacing.md,
+              paddingHorizontal: isDesktop ? spacing.lg : spacing.md,
+              paddingVertical: isDesktop ? spacing.lg : spacing.md,
               backgroundColor: REVEAL_SCRIM,
             }}
           >
-            <RoundReveal state={state} />
+            <RoundReveal state={state} desktop={isDesktop} />
           </View>
         ) : null}
       </View>
@@ -1511,35 +1517,79 @@ function WaitingSheet({
   );
 }
 
-// The round is over and the match goes on: the word, and who draws next. It sits
-// over the drawing itself, so it takes no card of its own in the side column.
-// Who guessed is in the guesses panel already, so the reveal names nobody and
-// repeats no points, however many players got the word this round.
-function RoundReveal({ state }: { state: DrawRoundState }) {
+// The round is over and the match goes on: the word, and who draws next. It is a
+// panel on the paper, not loose text on it, because the drawing is still there
+// behind and the word has to win at a glance. Who guessed is in the guesses panel
+// already, so the reveal names nobody and repeats no points.
+function RoundReveal({
+  state,
+  desktop,
+}: {
+  state: DrawRoundState;
+  desktop: boolean;
+}) {
   const { t } = useLanguage();
   const next = state.next_drawer?.name;
-  // A state read before the multi-guesser migration has no `winners`, only the
-  // one `winner`; either way it only answers "did anybody get it".
-  const winners = state.winners ?? (state.winner ? [state.winner] : []);
 
   return (
-    <View style={{ alignItems: "center", gap: spacing.xs }}>
-      <AppText variant="titleMd" align="center" style={{ color: REVEAL_INK }}>
-        {state.word ? `${t("drawTheWordWas")} ${state.word}` : t("drawNoWord")}
-      </AppText>
-      {winners.length ? null : (
-        <AppText
-          variant="bodyMd"
-          align="center"
-          style={{ color: REVEAL_INK_MUTED }}
-        >
-          {t("drawNobodyGuessed")}
-        </AppText>
-      )}
+    <View
+      style={{
+        alignItems: "center",
+        alignSelf: "center",
+        maxWidth: desktop ? 520 : "100%",
+        paddingVertical: desktop ? spacing.lg : spacing.md,
+        paddingHorizontal: desktop ? spacing.xl : spacing.md,
+        borderRadius: radius.xl,
+        borderWidth: 1,
+        borderColor: REVEAL_PANEL_BORDER,
+        backgroundColor: REVEAL_PANEL,
+        shadowColor: "#000000",
+        shadowOpacity: 0.45,
+        shadowRadius: 24,
+        shadowOffset: { width: 0, height: 12 },
+        elevation: 8,
+      }}
+    >
       <AppText
-        variant="labelMd"
         align="center"
-        style={{ color: REVEAL_INK_MUTED }}
+        style={{
+          fontFamily: fonts.label,
+          fontSize: desktop ? 14 : 12,
+          lineHeight: desktop ? 20 : 18,
+          letterSpacing: 0.5,
+          color: REVEAL_LABEL,
+        }}
+      >
+        {t("drawTheWordWas")}
+      </AppText>
+      <AppText
+        align="center"
+        style={{
+          marginTop: desktop ? spacing.sm : 2,
+          fontFamily: fonts.display,
+          fontSize: desktop ? 56 : 34,
+          lineHeight: desktop ? 66 : 44,
+          color: REVEAL_WORD,
+        }}
+      >
+        {state.word ?? t("drawNoWord")}
+      </AppText>
+      <View
+        style={{
+          alignSelf: "stretch",
+          height: 1,
+          marginVertical: desktop ? spacing.md : spacing.sm,
+          backgroundColor: REVEAL_RULE,
+        }}
+      />
+      <AppText
+        align="center"
+        style={{
+          fontFamily: fonts.label,
+          fontSize: desktop ? 18 : 14,
+          lineHeight: desktop ? 26 : 20,
+          color: REVEAL_NEXT,
+        }}
       >
         {next ? t("drawNextTurnName", { name: next }) : t("drawNextTurn")}
       </AppText>
