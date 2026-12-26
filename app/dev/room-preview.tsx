@@ -101,7 +101,6 @@ export default function RoomPreviewScreen() {
       allReady={false}
       actionLoading={false}
       error={undefined}
-      kicked={false}
       endMode='both'
       durationSeconds={60}
       roundsPerMatch={5}
