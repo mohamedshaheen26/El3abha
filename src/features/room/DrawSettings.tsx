@@ -9,6 +9,7 @@ import { useIsDesktop } from "@/theme/breakpoints";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
 import { Card } from "@/ui/Card";
+import { Icon } from "@/ui/Icon";
 import { Segmented } from "@/ui/Segmented";
 import { Badge, Chip } from "@/ui/Chip";
 
@@ -26,10 +27,15 @@ export type DrawSettingsProps = {
   options: DrawCategoryOption[];
   language: BusLanguage;
   saving: boolean;
-  onChangeLanguage: (language: BusLanguage) => void;
-  onChangeWinTarget: (points: number) => void;
-  onChangeDrawSeconds: (seconds: number) => void;
-  onToggleCategory: (id: string) => void;
+  // A player who is not the host reads the host's rules on the same cards, with
+  // the same labels and the same values. Locked draws every control, marks the
+  // host's pick as chosen, and makes it inert: no handler is called and nothing
+  // here writes to the room.
+  locked?: boolean;
+  onChangeLanguage?: (language: BusLanguage) => void;
+  onChangeWinTarget?: (points: number) => void;
+  onChangeDrawSeconds?: (seconds: number) => void;
+  onToggleCategory?: (id: string) => void;
 };
 
 function targetOptions(current: number) {
@@ -47,6 +53,7 @@ export function DrawSettings({
   options,
   language,
   saving,
+  locked = false,
   onChangeLanguage,
   onChangeWinTarget,
   onChangeDrawSeconds,
@@ -58,14 +65,24 @@ export function DrawSettings({
 
   const words = new Map(options.map((option) => [option.category, option.words]));
   const active = categoryIds.length;
+  // Nothing on this card is the guest's to change; it is the host's rules, read.
+  const inert = saving || locked;
 
   return (
     <View style={{ gap: spacing.lg }}>
+      {locked ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+          <Icon name='lock' size={16} tone='muted' />
+          <AppText variant='labelMd' tone='muted'>
+            {t("drawHostSettingsHint")}
+          </AppText>
+        </View>
+      ) : null}
       <Card style={{ gap: spacing.sm, borderRadius: radius.xl }}>
         <AppText variant='titleLg'>{t("gameLanguage")}</AppText>
         <Segmented
           value={language}
-          disabled={saving}
+          disabled={inert}
           row={isDesktop}
           onChange={onChangeLanguage}
           options={[
@@ -88,8 +105,8 @@ export function DrawSettings({
               key={points}
               label={String(points)}
               selected={points === winTarget}
-              disabled={saving}
-              onPress={() => onChangeWinTarget(points)}
+              disabled={inert}
+              onPress={() => onChangeWinTarget?.(points)}
             />
           ))}
         </View>
@@ -109,8 +126,8 @@ export function DrawSettings({
               key={seconds}
               label={String(seconds)}
               selected={seconds === drawSeconds}
-              disabled={saving}
-              onPress={() => onChangeDrawSeconds(seconds)}
+              disabled={inert}
+              onPress={() => onChangeDrawSeconds?.(seconds)}
             />
           ))}
         </View>
@@ -160,8 +177,8 @@ export function DrawSettings({
                 label={options.length ? `${category[language]} ${count}` : category[language]}
                 selected={selected}
                 icon={selected ? "check" : "add"}
-                disabled={saving || options.length === 0 || (!selected && count === 0)}
-                onPress={() => onToggleCategory(category.id)}
+                disabled={inert || options.length === 0 || (!selected && count === 0)}
+                onPress={() => onToggleCategory?.(category.id)}
               />
             );
           })}
