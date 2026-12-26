@@ -177,7 +177,18 @@ export function RoomView({
   const setup = (
     <View style={{ gap: spacing.lg }}>
       {isDrawRoom ? (
-        isHost && !playing ? (
+        playing ? (
+          // A round is running, so there is nothing to set: everyone reads the
+          // rules as a line, the host included.
+          <DrawSettingsView
+            winTarget={drawWinTarget}
+            drawSeconds={drawSeconds}
+            categoryIds={categoryIds}
+            language={gameLanguage}
+          />
+        ) : (
+          // The host sets the rules. Everyone else reads the same cards, with his
+          // picks marked as chosen and every control inert.
           <DrawSettings
             winTarget={drawWinTarget}
             drawSeconds={drawSeconds}
@@ -185,20 +196,27 @@ export function RoomView({
             options={drawCategoryOptions}
             language={gameLanguage}
             saving={settingsSaving}
-            onChangeLanguage={onChangeLanguage}
-            onChangeWinTarget={onChangeDrawWinTarget}
-            onChangeDrawSeconds={onChangeDrawSeconds}
-            onToggleCategory={onToggleCategory}
-          />
-        ) : (
-          <DrawSettingsView
-            winTarget={drawWinTarget}
-            drawSeconds={drawSeconds}
-            categoryIds={categoryIds}
-            language={gameLanguage}
+            locked={!isHost}
+            onChangeLanguage={isHost ? onChangeLanguage : undefined}
+            onChangeWinTarget={isHost ? onChangeDrawWinTarget : undefined}
+            onChangeDrawSeconds={isHost ? onChangeDrawSeconds : undefined}
+            onToggleCategory={isHost ? onToggleCategory : undefined}
           />
         )
-      ) : isHost && !playing ? (
+      ) : playing ? (
+        // A round is running, so there is nothing to set: everyone reads the
+        // rules as a summary, the host included.
+        <PlayerSettings
+          endMode={endMode}
+          durationSeconds={durationSeconds}
+          roundsPerMatch={roundsPerMatch}
+          categoryIds={categoryIds}
+          customCategories={customCategories}
+          gameLanguage={gameLanguage}
+        />
+      ) : (
+        // The host sets the rules. Everyone else reads the same cards, with his
+        // picks marked as chosen and every control inert.
         <HostSettings
           endMode={endMode}
           durationSeconds={durationSeconds}
@@ -207,22 +225,14 @@ export function RoomView({
           customCategories={customCategories}
           gameLanguage={gameLanguage}
           saving={settingsSaving}
-          onChangeLanguage={onChangeLanguage}
-          onChangeEndMode={onChangeEndMode}
-          onChangeDuration={onChangeDuration}
-          onChangeRounds={onChangeRounds}
-          onToggleCategory={onToggleCategory}
-          onAddCustomCategory={onAddCustomCategory}
-          onRemoveCustomCategory={onRemoveCustomCategory}
-        />
-      ) : (
-        <PlayerSettings
-          endMode={endMode}
-          durationSeconds={durationSeconds}
-          roundsPerMatch={roundsPerMatch}
-          categoryIds={categoryIds}
-          customCategories={customCategories}
-          gameLanguage={gameLanguage}
+          locked={!isHost}
+          onChangeLanguage={isHost ? onChangeLanguage : undefined}
+          onChangeEndMode={isHost ? onChangeEndMode : undefined}
+          onChangeDuration={isHost ? onChangeDuration : undefined}
+          onChangeRounds={isHost ? onChangeRounds : undefined}
+          onToggleCategory={isHost ? onToggleCategory : undefined}
+          onAddCustomCategory={isHost ? onAddCustomCategory : undefined}
+          onRemoveCustomCategory={isHost ? onRemoveCustomCategory : undefined}
         />
       )}
 
@@ -624,6 +634,7 @@ function HostSettings({
   customCategories,
   gameLanguage,
   saving,
+  locked = false,
   onChangeLanguage,
   onChangeEndMode,
   onChangeDuration,
@@ -639,23 +650,30 @@ function HostSettings({
   customCategories: RoomCategory[];
   gameLanguage: BusLanguage;
   saving: boolean;
-  onChangeLanguage: (language: BusLanguage) => void;
-  onChangeEndMode: (mode: RoundEndMode) => void;
-  onChangeDuration: (seconds: number) => void;
-  onChangeRounds: (rounds: number) => void;
-  onToggleCategory: (id: string) => void;
-  onAddCustomCategory: (label: string) => void;
-  onRemoveCustomCategory: (id: string) => void;
+  // A player who is not the host reads the host's rules on the same cards, with
+  // the same labels and the same values. Locked draws every control, marks the
+  // host's pick as chosen, and makes it inert: no handler is called and nothing
+  // here writes to the room.
+  locked?: boolean;
+  onChangeLanguage?: (language: BusLanguage) => void;
+  onChangeEndMode?: (mode: RoundEndMode) => void;
+  onChangeDuration?: (seconds: number) => void;
+  onChangeRounds?: (rounds: number) => void;
+  onToggleCategory?: (id: string) => void;
+  onAddCustomCategory?: (label: string) => void;
+  onRemoveCustomCategory?: (id: string) => void;
 }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
   const [newCategory, setNewCategory] = useState("");
+  // Nothing on these cards is the guest's to change; it is the host's rules, read.
+  const inert = saving || locked;
 
   const handleAdd = () => {
     if (newCategory.trim().length === 0) return;
 
-    onAddCustomCategory(newCategory);
+    onAddCustomCategory?.(newCategory);
     setNewCategory("");
   };
 
@@ -665,6 +683,14 @@ function HostSettings({
 
   return (
     <View style={{ gap: spacing.lg }}>
+      {locked ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
+          <Icon name='lock' size={16} tone='muted' />
+          <AppText variant='labelMd' tone='muted'>
+            {t("hostSettingsHint")}
+          </AppText>
+        </View>
+      ) : null}
       <Card style={{ gap: spacing.md, borderRadius: radius.xl }}>
         <View style={{ gap: 2 }}>
           <AppText variant='titleLg' numberOfLines={2}>
@@ -677,7 +703,7 @@ function HostSettings({
 
         <Segmented
           value={gameLanguage}
-          disabled={saving}
+          disabled={inert}
           row={isDesktop}
           onChange={onChangeLanguage}
           options={[
@@ -724,7 +750,7 @@ function HostSettings({
 
         <Segmented
           value={endMode}
-          disabled={saving}
+          disabled={inert}
           row={isDesktop}
           onChange={onChangeEndMode}
           options={[
@@ -756,11 +782,11 @@ function HostSettings({
             label={t("roundDuration")}
             hint={isDesktop ? t("roundDurationHint") : undefined}
             value={durationSeconds}
-            onChange={onChangeDuration}
+            onChange={(next) => onChangeDuration?.(next)}
             min={15}
             max={300}
             step={15}
-            disabled={saving}
+            disabled={inert}
           />
         ) : null}
 
@@ -768,11 +794,11 @@ function HostSettings({
           label={t("roundsCount")}
           hint={isDesktop ? t("roundsHint") : undefined}
           value={roundsPerMatch}
-          onChange={onChangeRounds}
+          onChange={(next) => onChangeRounds?.(next)}
           min={1}
           max={10}
           step={1}
-          disabled={saving}
+          disabled={inert}
         />
       </View>
 
@@ -821,8 +847,8 @@ function HostSettings({
                 label={builtInLabel(category, gameLanguage)}
                 selected={selected}
                 icon={selected ? "check" : "add"}
-                disabled={saving}
-                onPress={() => onToggleCategory(category.id)}
+                disabled={inert}
+                onPress={() => onToggleCategory?.(category.id)}
               />
             );
           })}
@@ -831,20 +857,24 @@ function HostSettings({
             <CustomCategoryChip
               key={category.id}
               label={category.label}
-              disabled={saving}
-              onRemove={() => onRemoveCustomCategory(category.id)}
+              disabled={inert}
+              onRemove={locked ? undefined : () => onRemoveCustomCategory?.(category.id)}
             />
           ))}
         </View>
 
-        <AddCategoryRow
-          value={newCategory}
-          placeholder={t("newCategoryPlaceholder")}
-          addLabel={t("addCategory")}
-          disabled={saving}
-          onChange={setNewCategory}
-          onAdd={handleAdd}
-        />
+        {/* Typing a new category is the host's alone: a guest has nothing to
+            type it into. */}
+        {locked ? null : (
+          <AddCategoryRow
+            value={newCategory}
+            placeholder={t("newCategoryPlaceholder")}
+            addLabel={t("addCategory")}
+            disabled={saving}
+            onChange={setNewCategory}
+            onAdd={handleAdd}
+          />
+        )}
       </Card>
     </View>
   );
