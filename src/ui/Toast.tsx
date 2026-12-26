@@ -1,5 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Animated, Easing, Platform, Pressable, View } from "react-native";
+import { useEffect, useSyncExternalStore } from "react";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { elevation, HEADER_HEIGHT, radius, spacing } from "@/theme";
@@ -157,16 +157,6 @@ export function ToastHost() {
 
 function ToastRow({ item }: { item: ToastItem }) {
   const { colors, isDark } = useTheme();
-  const [appear] = useState(() => new Animated.Value(0));
-
-  useEffect(() => {
-    Animated.timing(appear, {
-      toValue: 1,
-      duration: 180,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: Platform.OS !== "web",
-    }).start();
-  }, [appear]);
 
   // Every toast takes its own leave, so one that is replaced by a newer message
   // does not take the newer one with it.
@@ -181,18 +171,7 @@ function ToastRow({ item }: { item: ToastItem }) {
   const tone = item.tone === "info" ? "accent" : item.tone;
 
   return (
-    <Animated.View
-      style={{
-        width: "100%",
-        maxWidth: 560,
-        opacity: appear,
-        transform: [
-          {
-            translateY: appear.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }),
-          },
-        ],
-      }}
-    >
+    <View style={{ width: "100%", maxWidth: 560 }}>
       {/* The whole strip is the way out: a message that needed a dismiss button
           before needs nothing more than a tap now. */}
       <Pressable
@@ -218,6 +197,6 @@ function ToastRow({ item }: { item: ToastItem }) {
         </AppText>
         <Icon name='close' size={16} tone='muted' />
       </Pressable>
-    </Animated.View>
+    </View>
   );
 }
