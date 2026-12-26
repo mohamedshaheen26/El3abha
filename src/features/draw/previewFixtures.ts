@@ -116,6 +116,19 @@ export function drawFixture(kind: string): DrawRoundState {
         ],
         leader_points: 510,
       });
+    // Nine guesses, more than the panel shows at once, so the list can be seen
+    // scrolling with the newest guess at the bottom.
+    case "many":
+      return base({
+        phase: "drawing",
+        is_drawer: false,
+        guesses: Array.from({ length: 9 }, (_, i) => ({
+          ...GUESSES[i % GUESSES.length],
+          result: "wrong" as const,
+          text: `تخمين رقم ${i + 1}`,
+          at: `2026-12-12T14:00:0${i}Z`,
+        })),
+      });
     case "drawer":
       return base({
         phase: "drawing",

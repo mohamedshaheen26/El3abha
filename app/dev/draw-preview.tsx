@@ -44,16 +44,15 @@ function bicycle(desktop: boolean): Stroke[] {
 }
 
 export default function DrawPreviewScreen() {
-  const params = useLocalSearchParams<{ state?: string; theme?: string }>();
+  const params = useLocalSearchParams<{
+    state?: string;
+    theme?: string;
+    feedback?: string;
+  }>();
   const desktop = useIsDesktop();
   const state = drawFixture(
     typeof params.state === "string" ? params.state : "guesser",
   );
-  if (!desktop && state.is_drawer && state.phase === "drawing") {
-    state.guesses = state.guesses.filter(
-      (_, index) => index === 0 || index === 2,
-    );
-  }
   const scheme = params.theme === "light" ? "light" : "dark";
 
   return (
@@ -65,7 +64,9 @@ export default function DrawPreviewScreen() {
         }
         remaining={54}
         pickSecondsLeft={9}
-        feedback=""
+        feedback={
+          typeof params.feedback === "string" ? params.feedback : ""
+        }
         busy={false}
         tooManyPoints={false}
         canvasStatus="joined"
