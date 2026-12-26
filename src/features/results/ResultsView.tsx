@@ -13,9 +13,9 @@ import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Badge } from "@/ui/Chip";
 import { Icon } from "@/ui/Icon";
-import { InlineError } from "@/ui/InlineError";
 import { Screen } from "@/ui/Screen";
 import { ScreenHeader } from "@/ui/ScreenHeader";
+import { useErrorToast } from "@/ui/Toast";
 import type { BusPlayerResult, RoomCategory } from "@/types/bus";
 
 import { ResultPodium } from "./components/ResultPodium";
@@ -50,6 +50,7 @@ export function ResultsView({
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  useErrorToast(error);
 
   const ranks = computeRanks(
     results.map((player) => player.score),
@@ -216,7 +217,6 @@ export function ResultsView({
         </View>
         </View>
 
-        <InlineError message={error} />
       </View>
       </Screen>
     </View>

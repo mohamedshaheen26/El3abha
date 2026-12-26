@@ -14,8 +14,8 @@ import { AppHeaderView } from "@/ui/AppHeader";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Icon } from "@/ui/Icon";
-import { InlineError } from "@/ui/InlineError";
 import { Screen } from "@/ui/Screen";
+import { useErrorToast } from "@/ui/Toast";
 
 export type HomeViewProps = {
   playerName: string;
@@ -35,8 +35,6 @@ export type HomeViewProps = {
   onToggleTheme: () => void;
   onOpenProfile: () => void;
   onSignOut: () => void;
-  notice?: string | null;
-  onDismissNotice: () => void;
   // The room this player is still on the roster of, read by the screen so the
   // page and the question it opens share one answer.
   currentRoom: CurrentRoom | null;
@@ -62,14 +60,14 @@ export function HomeView({
   onToggleTheme,
   onOpenProfile,
   onSignOut,
-  notice,
-  onDismissNotice,
   currentRoom,
   onRefreshRoom,
 }: HomeViewProps) {
   const { t, language } = useLanguage();
-  const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  // A code that could not be joined is a failure of what he just did, not a
+  // line that belongs to the page: it arrives over it and leaves on its own.
+  useErrorToast(joinError);
   const { height } = useWindowDimensions();
   // A player who is already on a roster cannot open or join a second room, so
   // the controls are held shut instead of failing later. The question about that
@@ -129,22 +127,6 @@ export function HomeView({
           minHeight: isDesktop ? Math.max(0, height - 77) : undefined,
         }}
       >
-        {notice ? (
-          <Card style={{ borderColor: colors.primary }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <Icon name='meeting-room' size={16} tone='accent' />
-              <AppText variant='labelMd' style={{ flex: 1 }}>
-                {notice}
-              </AppText>
-              <Pressable accessibilityRole='button' onPress={onDismissNotice}>
-                <AppText variant='labelSm' tone='primary'>
-                  {t("dismiss")}
-                </AppText>
-              </Pressable>
-            </View>
-          </Card>
-        ) : null}
-
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
           <View accessibilityElementsHidden importantForAccessibility='no-hide-descendants' aria-hidden>
             <Icon name='waving-hand' size={20} tone='accent' />
@@ -175,8 +157,6 @@ export function HomeView({
             />
           </View>
         )}
-
-        <InlineError message={joinError} />
 
         <View
           style={{

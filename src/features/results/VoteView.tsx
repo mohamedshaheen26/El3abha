@@ -8,9 +8,9 @@ import { AppText } from "@/ui/AppText";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Badge, Chip } from "@/ui/Chip";
-import { InlineError } from "@/ui/InlineError";
 import { Screen } from "@/ui/Screen";
 import { ScreenHeader } from "@/ui/ScreenHeader";
+import { useErrorToast } from "@/ui/Toast";
 import type { DoubtfulAnswer, RoomCategory, RoundVoteStatus } from "@/types/bus";
 
 export type VoteViewProps = {
@@ -47,6 +47,7 @@ export function VoteView({
 }: VoteViewProps) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
+  useErrorToast(error);
 
   const labelFor = (categoryId: string) =>
     categoryDisplayLabel(categoryId, language, categories.find((category) => category.id === categoryId)?.label) ?? t("answerCategory");
@@ -81,8 +82,6 @@ export function VoteView({
               : t("voteAllIn")}
           </AppText>
         </Card>
-
-        {error ? <InlineError message={error} /> : null}
 
         {/* A player whose doubtful words are all his own has nothing to vote on.
             He still needs to see that the vote is running and that the results

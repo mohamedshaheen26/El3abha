@@ -17,9 +17,9 @@ import { Button, IconButton } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Badge, Chip } from "@/ui/Chip";
 import { Icon, type IconName } from "@/ui/Icon";
-import { InlineError } from "@/ui/InlineError";
 import { Screen, Section } from "@/ui/Screen";
 import { ScreenHeader } from "@/ui/ScreenHeader";
+import { useErrorToast } from "@/ui/Toast";
 import { Segmented } from "@/ui/Segmented";
 import { AddCategoryRow, CustomCategoryChip } from "@/ui/CustomCategory";
 import type { DrawCategoryOption } from "@/services/drawGuess";
@@ -119,6 +119,8 @@ export function RoomView({
 }: RoomViewProps) {
   const { t, language } = useLanguage();
   const isDesktop = useIsDesktop();
+  // A room action that failed is said over the page, not in it.
+  useErrorToast(error);
 
   if (!room) {
     return (
@@ -225,8 +227,6 @@ export function RoomView({
           gameLanguage={gameLanguage}
         />
       )}
-
-      <InlineError message={error} />
 
       {isHost ? (
         <View style={{ gap: spacing.sm }}>
