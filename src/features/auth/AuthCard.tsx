@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { useEffect, useRef, type ComponentRef, type ReactNode } from "react";
+import { Platform, Pressable, View } from "react-native";
 
 import { useLanguage } from "@/providers/LanguageProvider";
-import { radius, spacing } from "@/theme";
+import { elevation, radius, spacing } from "@/theme";
 import { useIsDesktop } from "@/theme/breakpoints";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
 import { Card } from "@/ui/Card";
 import { Icon, type IconName } from "@/ui/Icon";
 import { Screen } from "@/ui/Screen";
+
+import { ProviderMark, type ProviderMarkName } from "./ProviderMark";
 
 // The chrome the account cards share: one centred card with the icon tile and
 // the heading, the fields the screen passes in, then the divider, Google, the
@@ -20,6 +22,7 @@ export function AuthCard({
   subtitle,
   children,
   onGoogle,
+  onFacebook,
   onGuest,
   footerText,
   footerAction,
@@ -29,9 +32,10 @@ export function AuthCard({
   title: string;
   subtitle: string;
   children: ReactNode;
-  // Both optional: the password card has neither, and then the divider and the
-  // two ways in are not drawn at all.
+  // The provider buttons are optional: the password card has none, and then the
+  // divider and the two marks are not drawn at all.
   onGoogle?: () => void;
+  onFacebook?: () => void;
   onGuest?: () => void;
   footerText: string;
   footerAction: string;
@@ -40,6 +44,7 @@ export function AuthCard({
   const { t } = useLanguage();
   const { colors } = useTheme();
   const isDesktop = useIsDesktop();
+  const providers = Boolean(onGoogle || onFacebook);
 
   return (
     <Screen scroll contentStyle={{ flexGrow: 1 }}>
@@ -87,7 +92,7 @@ export function AuthCard({
           <View style={{ gap: spacing.md }}>
             {children}
 
-            {onGoogle || onGuest ? (
+            {providers ? (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <View style={{ flex: 1, height: 1, backgroundColor: colors.outlineVariant }} />
                 <AppText variant='labelMd' tone='muted'>
@@ -97,30 +102,21 @@ export function AuthCard({
               </View>
             ) : null}
 
-            {/* Text only on purpose: the account-circle glyph that used to sit
-                here read as a red X on the dark button, which looked like a
-                blocked state. The design set has no account screens, so there
-                is no mark to match. */}
-            {onGoogle ? (
-            <Pressable
-              accessibilityRole='button'
-              accessibilityLabel={t("googleSignIn")}
-              onPress={onGoogle}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: spacing.sm,
-                minHeight: isDesktop ? 48 : 44,
-                paddingHorizontal: 20,
-                borderRadius: radius.md,
-                borderWidth: 1,
-                borderColor: colors.outlineVariant,
-                backgroundColor: colors.containerLow,
-              }}
-            >
-              <AppText variant='labelLg'>{t("googleSignIn")}</AppText>
-            </Pressable>
+            {/* The two providers as their own marks, side by side: a square each,
+                the surface fill and the hairline border of the design, and no
+                text to read. Each carries its name for a screen reader and for
+                the pointer that rests on it. */}
+            {providers ? (
+              <View
+                style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12 }}
+              >
+                {onGoogle ? (
+                  <ProviderButton label={t("googleSignIn")} mark='google' onPress={onGoogle} />
+                ) : null}
+                {onFacebook ? (
+                  <ProviderButton label={t("facebookSignIn")} mark='facebook' onPress={onFacebook} />
+                ) : null}
+              </View>
             ) : null}
 
             {onGuest ? (
@@ -174,5 +170,53 @@ export function AuthCard({
         </Card>
       </View>
     </Screen>
+  );
+}
+
+// One provider, drawn as its own mark: a square the size the design gives it,
+// the surface fill under a hairline border, and the app's pressed state.
+function ProviderButton({
+  label,
+  mark,
+  onPress,
+}: {
+  label: string;
+  mark: ProviderMarkName;
+  onPress: () => void;
+}) {
+  const { colors, isDark } = useTheme();
+  // The browser draws a tooltip from the title attribute, which the web build of
+  // a pressable does not carry over from its props, so it is set on the element
+  // itself. A phone has no tooltip and needs none.
+  const node = useRef<ComponentRef<typeof Pressable>>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+
+    const element = node.current as unknown as HTMLElement | null;
+
+    element?.setAttribute?.("title", label);
+  }, [label]);
+
+  return (
+    <Pressable
+      ref={node}
+      accessibilityRole='button'
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 48,
+        height: 48,
+        borderRadius: radius.md,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: 1,
+        borderColor: colors.outlineVariant,
+        backgroundColor: pressed ? colors.container : colors.containerLow,
+        ...elevation.raised(isDark),
+      })}
+    >
+      <ProviderMark mark={mark} />
+    </Pressable>
   );
 }
