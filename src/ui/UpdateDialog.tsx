@@ -1,7 +1,7 @@
 import { Modal, View } from "react-native";
 
 import type { UpdateState } from "@/lib/useAppUpdate";
-import { useLanguage } from "@/providers/LanguageProvider";
+import { useLanguage, type TranslationKey } from "@/providers/LanguageProvider";
 import { elevation, radius, spacing } from "@/theme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
@@ -13,38 +13,61 @@ import { Icon } from "@/ui/Icon";
 export function UpdateDialog({
   state,
   onUpdate,
+  onAllow,
   onRetry,
+  onDismiss,
   onLater,
 }: {
   state: UpdateState;
   onUpdate: () => void;
+  onAllow: () => void;
   onRetry: () => void;
+  onDismiss: () => void;
   onLater: () => void;
 }) {
   const { colors, isDark } = useTheme();
   const { t } = useLanguage();
 
-  const downloading = state.phase === "downloading";
-  const failed = state.phase === "failed";
+  const phase = state.phase;
 
-  const body = downloading
-    ? t("updateDownloading")
-    : failed
-      ? t("updateFailed")
-      : t("updateReady");
+  const body: TranslationKey =
+    phase === "downloading"
+      ? "updateDownloading"
+      : phase === "blocked"
+        ? "updateBlocked"
+        : phase === "failed"
+          ? "updateFailed"
+          : phase === "done"
+            ? "updateDoneBody"
+            : "updateReady";
 
-  const action = downloading
-    ? t("updateDownloadingAction")
-    : failed
-      ? t("updateRetry")
-      : t("updateAction");
+  // What the one button does, in the order the flow can reach it.
+  const action: TranslationKey =
+    phase === "downloading"
+      ? "updateDownloadingAction"
+      : phase === "blocked"
+        ? "updateAllow"
+        : phase === "failed"
+          ? "updateRetry"
+          : phase === "done"
+            ? "updateDoneAction"
+            : "updateAction";
+
+  const press =
+    phase === "blocked"
+      ? onAllow
+      : phase === "failed"
+        ? onRetry
+        : phase === "done"
+          ? onDismiss
+          : onUpdate;
 
   return (
     <Modal
       transparent
-      visible={state.phase !== "hidden"}
+      visible={phase !== "hidden"}
       animationType='fade'
-      onRequestClose={onLater}
+      onRequestClose={phase === "done" ? onDismiss : onLater}
     >
       <View
         style={{
@@ -79,18 +102,22 @@ export function UpdateDialog({
               alignSelf: "center",
             }}
           >
-            <Icon name='system-update' size={22} tone='onPrimary' />
+            <Icon
+              name={phase === "done" ? "check" : "system-update"}
+              size={22}
+              tone='onPrimary'
+            />
           </View>
 
           <AppText variant='titleLg' align='center'>
-            {t("updateTitle")}
+            {t(phase === "done" ? "updateDoneTitle" : "updateTitle")}
           </AppText>
 
           <AppText variant='bodyMd' tone='muted' align='center'>
-            {body}
+            {t(body)}
           </AppText>
 
-          {downloading ? (
+          {phase === "downloading" ? (
             <View
               style={{
                 height: 6,
@@ -112,13 +139,17 @@ export function UpdateDialog({
 
           <View style={{ gap: spacing.sm, marginTop: spacing.xs }}>
             <Button
-              label={action}
-              icon={downloading ? undefined : "system-update"}
-              loading={downloading}
-              disabled={downloading}
-              onPress={failed ? onRetry : onUpdate}
+              label={t(action)}
+              icon={
+                phase === "downloading" ? undefined : phase === "done" ? "check" : "system-update"
+              }
+              loading={phase === "downloading"}
+              disabled={phase === "downloading"}
+              onPress={press}
             />
-            <Button label={t("updateLater")} variant='secondary' disabled={false} onPress={onLater} />
+            {phase === "done" ? null : (
+              <Button label={t("updateLater")} variant='secondary' onPress={onLater} />
+            )}
           </View>
         </View>
       </View>

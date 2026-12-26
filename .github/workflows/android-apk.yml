@@ -213,12 +213,20 @@ jobs:
           node -e '
             const fs = require("fs");
             const app = require("./app.json");
+            const base = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/releases/download/apk-latest`;
+            const size = (file) => fs.statSync(file).size;
+            // Both APKs are listed with their exact size: the app downloads the
+            // arm64 one on a 64-bit phone (37 MB instead of 98 MB) and checks
+            // what it got against this number before handing it to the installer.
             fs.writeFileSync("/tmp/version.json", JSON.stringify({
               versionCode: app.expo.android.versionCode,
               version: app.expo.version,
               commit: process.env.GITHUB_SHA,
               builtAt: new Date().toISOString(),
-              apkUrl: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/releases/download/apk-latest/el3abha.apk`,
+              apkUrl: `${base}/el3abha.apk`,
+              apkSize: size("/tmp/el3abha.apk"),
+              apkArm64Url: `${base}/el3abha-arm64.apk`,
+              apkArm64Size: size("/tmp/el3abha-arm64.apk"),
             }, null, 2) + "\n");
           '
           cat /tmp/version.json

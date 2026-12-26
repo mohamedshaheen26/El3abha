@@ -113,7 +113,9 @@ function AppShell({ fontsLoaded }: { fontsLoaded: boolean }) {
       <UpdateDialog
         state={update.state}
         onUpdate={update.update}
+        onAllow={update.allow}
         onRetry={update.retry}
+        onDismiss={update.dismiss}
         onLater={update.later}
       />
     </View>
