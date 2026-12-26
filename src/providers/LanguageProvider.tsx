@@ -719,7 +719,7 @@ const translations = {
     kick: "Kick",
     playerOptions: "Options for {name}",
     setAsHost: "Set as host",
-    removePlayer: "Remove",
+    removePlayer: "Kick",
     playerRemoved: "{name} removed.",
     hostTransferred: "{name} is the host now.",
     hostTransferUnavailable: "Setting a host needs the database update.",
