@@ -480,18 +480,9 @@ function PlayersCard({
       {menu ? (
         <PlayerRowMenu
           anchor={menu}
-          onTransferHost={() => {
-            const target = menu;
-
-            setMenu(null);
-            onTransferHost(target.userId);
-          }}
-          onKick={() => {
-            const target = menu;
-
-            setMenu(null);
-            onKick(target.userId);
-          }}
+          userId={menu.userId}
+          onTransferHost={onTransferHost}
+          onKick={onKick}
           onClose={() => setMenu(null)}
         />
       ) : null}
@@ -642,13 +633,15 @@ function PlayerRow({
 // closes it.
 function PlayerRowMenu({
   anchor,
+  userId,
   onTransferHost,
   onKick,
   onClose,
 }: {
   anchor: MenuAnchor;
-  onTransferHost: () => void;
-  onKick: () => void;
+  userId: string;
+  onTransferHost: (userId: string) => void;
+  onKick: (userId: string) => void;
   onClose: () => void;
 }) {
   const { t, language } = useLanguage();
@@ -700,7 +693,10 @@ function PlayerRowMenu({
         >
           <Pressable
             accessibilityRole='button'
-            onPress={onTransferHost}
+            onPress={() => {
+              onClose();
+              onTransferHost(userId);
+            }}
             style={({ pressed }) => ({
               ...item,
               backgroundColor: pressed ? colors.container : "transparent",
@@ -714,7 +710,10 @@ function PlayerRowMenu({
 
           <Pressable
             accessibilityRole='button'
-            onPress={onKick}
+            onPress={() => {
+              onClose();
+              onKick(userId);
+            }}
             style={({ pressed }) => ({
               ...item,
               backgroundColor: pressed ? colors.errorContainer : "transparent",

@@ -401,9 +401,9 @@ export function useRoom() {
   const handleKickPlayer = async (targetUserId: string) => {
     if (!room?.id || !isHost || targetUserId === user?.id) return;
 
-    const name = players.find(
-      (player) => player.user_id === targetUserId,
-    )?.display_name;
+    const name =
+      players.find((player) => player.user_id === targetUserId)?.display_name ??
+      "";
 
     try {
       setActionLoading(true);
@@ -433,9 +433,9 @@ export function useRoom() {
   const handleTransferHost = async (targetUserId: string) => {
     if (!room?.id || !isHost || targetUserId === user?.id) return;
 
-    const name = players.find(
-      (player) => player.user_id === targetUserId,
-    )?.display_name;
+    const name =
+      players.find((player) => player.user_id === targetUserId)?.display_name ??
+      "";
 
     try {
       setActionLoading(true);
