@@ -819,6 +819,8 @@ function ToolGroup({ children }: { children: ReactNode }) {
   return (
     <View
       style={{
+        // The page itself turns round in Arabic (dir="rtl" on the root), so a
+        // plain row already reads the group in the mockup's order there.
         flexDirection: "row",
         alignItems: "center",
         gap: 2,
@@ -986,7 +988,9 @@ function Toolbar({
   );
 
   const swatches = (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: isDesktop ? 6 : 4 }}>
+    // The colours and the tools share one row on the desktop, so the eight
+    // swatches leave the tools the room they need to stay on that row.
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
       {PEN_COLORS.map((color) => {
         const active = pen === color;
 
@@ -998,8 +1002,11 @@ function Toolbar({
             accessibilityState={{ selected: active }}
             onPress={() => onPen(color)}
             style={{
-              width: swatch + 8,
-              height: swatch + 8,
+              // The halo is the press target around the dot. On the desktop the
+              // eight of them share the row with the tools, so it keeps a
+              // tighter ring there; the phone has the room for the wider one.
+              width: swatch + (isDesktop ? 4 : 8),
+              height: swatch + (isDesktop ? 4 : 8),
               borderRadius: radius.full,
               alignItems: "center",
               justifyContent: "center",
@@ -1032,12 +1039,13 @@ function Toolbar({
           alignItems: "center",
           justifyContent: "space-between",
           flexWrap: "wrap",
-          gap: 12,
+          rowGap: 8,
+          columnGap: 6,
           paddingTop: 4,
         }}
       >
         {swatches}
-        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
           {tools}
           {widths}
           <ToolGroup>{history}</ToolGroup>
