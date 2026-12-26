@@ -1070,36 +1070,16 @@ function GuessBox(props: DrawViewProps) {
     onGuess(value);
   };
 
-  // The feedback reads inside the message field itself, at the end of the field
-  // away from where the guess is typed, so it never sits under the input and
-  // never covers the placeholder or a guess being written. It says what it has
-  // to say in its colour alone: the field's border and background stay exactly
-  // as they are with no feedback showing.
-  const showHint = Boolean(hint) && !text;
-
   return (
-    <View
-      style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}
-    >
+    <View style={{ gap: 6 }}>
       <View
-        style={{
-          flex: 1,
-          minWidth: 0,
-          flexDirection: language === "ar" ? "row-reverse" : "row",
-          alignItems: "center",
-          gap: spacing.sm,
-          paddingHorizontal: spacing.md,
-          borderRadius: radius.md,
-          borderWidth: 1,
-          borderColor: colors.outlineVariant,
-          backgroundColor: colors.containerLow,
-        }}
+        style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center" }}
       >
         <TextInput
           value={text}
           onChangeText={setText}
           onSubmitEditing={submit}
-          placeholder={showHint ? "" : t("drawGuessPlaceholder")}
+          placeholder={t("drawGuessPlaceholder")}
           placeholderTextColor={colors.onSurfaceVariant}
           returnKeyType="send"
           style={{
@@ -1108,42 +1088,45 @@ function GuessBox(props: DrawViewProps) {
             fontFamily: fonts.body,
             fontSize: Platform.OS === "web" ? 16 : 14,
             textAlign: language === "ar" ? "right" : "left",
+            paddingHorizontal: spacing.md,
             paddingVertical: spacing.sm,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: colors.outlineVariant,
+            backgroundColor: colors.containerLow,
             color: colors.onSurface,
           }}
         />
-        {showHint ? (
-          <AppText
-            variant="labelMd"
-            numberOfLines={2}
-            style={{
-              flexShrink: 1,
-              maxWidth: "60%",
-              textAlign: language === "ar" ? "right" : "left",
-              color:
-                feedback === "close"
-                  ? colors.warning
-                  : colors.onSurfaceVariant,
-            }}
-          >
-            {hint}
+        <Pressable
+          accessibilityRole="button"
+          onPress={submit}
+          style={{
+            paddingHorizontal: 14,
+            paddingVertical: 8,
+            backgroundColor: colors.primary,
+            borderRadius: radius.md,
+          }}
+        >
+          <AppText variant="labelLg" tone="onPrimary">
+            {t("drawSend")}
           </AppText>
-        ) : null}
+        </Pressable>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={submit}
-        style={{
-          paddingHorizontal: 14,
-          paddingVertical: 8,
-          backgroundColor: colors.primary,
-          borderRadius: radius.md,
-        }}
-      >
-        <AppText variant="labelLg" tone="onPrimary">
-          {t("drawSend")}
+      {/* The feedback has its own line under the field, and says what it has to
+          say in its colour alone: the field keeps the border, the background and
+          the placeholder it has with no feedback showing. */}
+      {hint ? (
+        <AppText
+          variant="labelMd"
+          style={{
+            textAlign: language === "ar" ? "right" : "left",
+            color:
+              feedback === "close" ? colors.warning : colors.onSurfaceVariant,
+          }}
+        >
+          {hint}
         </AppText>
-      </Pressable>
+      ) : null}
     </View>
   );
 }
