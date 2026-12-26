@@ -47,6 +47,9 @@ export function useRoom() {
   const [error, setError] = useState("");
   const [kicked, setKicked] = useState(false);
   const kickedRef = useRef(false);
+  // The roster as it was the last time this room was read, so a player arriving
+  // or leaving can be told apart from the list simply being read again.
+  const rosterRef = useRef<RoomPlayer[] | null>(null);
   // A place in the room is opened once. The room's realtime feed fires several
   // events while a round starts, and each one reloads the room; without this,
   // the screen replaced itself with the same game screen over and over, and the
@@ -122,6 +125,47 @@ export function useRoom() {
       setRoom(result.room);
       setPlayers(result.players);
 
+      // Who came and who went since the last read. The people already in the
+      // room hear it; the player it is about does not, and neither does the
+      // first read, which is the room as he finds it rather than news.
+      const before = rosterRef.current;
+      rosterRef.current = result.players;
+
+      if (before) {
+        const was = new Set(before.map((player) => player.user_id));
+        const now = new Set(result.players.map((player) => player.user_id));
+        const joined = result.players.filter(
+          (player) => !was.has(player.user_id) && player.user_id !== user.id,
+        );
+        const left = before.filter(
+          (player) => !now.has(player.user_id) && player.user_id !== user.id,
+        );
+
+        if (joined.length === 1) {
+          showToast(t("playerJoined", { name: joined[0].display_name }), {
+            icon: "person-add",
+            key: "room-join",
+          });
+        } else if (joined.length > 1) {
+          showToast(t("playersJoined", { count: joined.length }), {
+            icon: "person-add",
+            key: "room-join",
+          });
+        }
+
+        if (left.length === 1) {
+          showToast(t("playerLeft", { name: left[0].display_name }), {
+            icon: "person-remove",
+            key: "room-leave",
+          });
+        } else if (left.length > 1) {
+          showToast(t("playersLeft", { count: left.length }), {
+            icon: "person-remove",
+            key: "room-leave",
+          });
+        }
+      }
+
       if (
         result.room.status === "playing" &&
         result.room.game_type === "bus_complete" &&
@@ -165,6 +209,7 @@ export function useRoom() {
 
     kickedRef.current = false;
     openedTargetRef.current = null;
+    rosterRef.current = null;
 
     void loadRoom();
 

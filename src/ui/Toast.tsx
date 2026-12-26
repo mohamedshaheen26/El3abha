@@ -23,6 +23,10 @@ export type ToastOptions = {
   // out; a message that names a thing (a room, a room code) can pass its own.
   icon?: IconName;
   durationMs?: number;
+  // Messages about the same thing share a key. A second one takes the first
+  // one's place instead of stacking on top of it, so five players arriving one
+  // after another are one line on screen, not five.
+  key?: string;
 };
 
 type ToastItem = {
@@ -31,6 +35,7 @@ type ToastItem = {
   tone: ToastTone;
   icon?: IconName;
   durationMs: number;
+  key?: string;
 };
 
 // Long enough to read a short sentence twice, short enough that it is gone
@@ -78,9 +83,14 @@ export function showToast(message: string, options: ToastOptions = {}) {
     tone,
     icon: options.icon,
     durationMs: options.durationMs ?? (tone === "error" ? ERROR_DURATION_MS : INFO_DURATION_MS),
+    key: options.key,
   };
 
-  items = [...items, item].slice(-MAX_VISIBLE);
+  const kept = options.key
+    ? items.filter((existing) => existing.key !== options.key)
+    : items;
+
+  items = [...kept, item].slice(-MAX_VISIBLE);
   emit();
 
   return item.id;
