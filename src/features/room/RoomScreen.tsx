@@ -58,6 +58,7 @@ export function RoomScreen() {
     handleLeaveRoom,
     leaveRoomSilently,
     handleKickPlayer,
+    handleTransferHost,
   } = useRoom();
 
   // A room link opened without a session goes to the sign-in card: the room has
@@ -490,6 +491,7 @@ export function RoomScreen() {
         onLeave={goHome}
         onRequestLeave={requestLeave}
         onKick={noop}
+        onTransferHost={noop}
         onRefresh={loadRoom}
         onCopyLink={noop}
         onBackHome={goHome}
@@ -538,6 +540,7 @@ export function RoomScreen() {
       onLeave={handleLeaveRoom}
       onRequestLeave={requestLeave}
       onKick={handleKickPlayer}
+      onTransferHost={handleTransferHost}
       onRefresh={loadRoom}
       onCopyLink={copyLink}
       onBackHome={goHome}

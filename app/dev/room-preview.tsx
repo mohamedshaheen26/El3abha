@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useLanguage } from "@/providers/LanguageProvider";
 import type { Room, RoomPlayer } from "@/types/room";
@@ -12,6 +12,10 @@ import { RoomView } from "@/features/room/RoomView";
 //
 //   /dev/room-preview?toast=join&lang=ar
 //   /dev/room-preview?toast=leave&lang=en
+//   /dev/room-preview?lang=ar&as=guest          (the room as a guest sees it)
+//   /dev/room-preview?lang=ar&transfer=1&as=guest
+//     (the room after the host handed it over: the guest is the host now, and
+//      the row the room belonged to has no host controls left)
 const ROOM: Room = {
   id: "preview-room",
   code: "PCA467",
@@ -54,11 +58,27 @@ const PLAYERS: RoomPlayer[] = [
 ];
 
 export default function RoomPreviewScreen() {
-  const params = useLocalSearchParams<{ toast?: string; lang?: string }>();
+  const params = useLocalSearchParams<{
+    toast?: string;
+    lang?: string;
+    as?: string;
+    transfer?: string;
+  }>();
   const { t, language, toggleLanguage } = useLanguage();
   const which = typeof params.toast === "string" ? params.toast : "join";
   const wanted = params.lang === "en" ? "en" : "ar";
   const shown = useRef(false);
+  // Who the page is standing as, and who owns the room. A transfer can be shown
+  // without a database by starting from the state it leaves behind.
+  const me = params.as === "guest" ? "player-2" : "host-1";
+  const handedOver = params.transfer === "1";
+  const [hostId, setHostId] = useState(handedOver ? "player-2" : "host-1");
+  const [players, setPlayers] = useState<RoomPlayer[]>(() =>
+    PLAYERS.map((player) => ({
+      ...player,
+      is_host: player.user_id === (handedOver ? "player-2" : "host-1"),
+    })),
+  );
 
   useEffect(() => {
     if (language !== wanted) toggleLanguage();
@@ -68,6 +88,9 @@ export default function RoomPreviewScreen() {
     if (shown.current || language !== wanted) return;
 
     shown.current = true;
+
+    // A shot of the room itself wants no message over it.
+    if (which === "none") return;
 
     if (which === "leave") {
       showToast(t("playerLeft", { name: "guest92957" }), {
@@ -93,11 +116,11 @@ export default function RoomPreviewScreen() {
 
   return (
     <RoomView
-      room={ROOM}
-      players={PLAYERS}
-      currentUserId='host-1'
-      isHost
-      currentPlayer={PLAYERS[0]}
+      room={{ ...ROOM, host_id: hostId }}
+      players={players}
+      currentUserId={me}
+      isHost={hostId === me}
+      currentPlayer={players.find((player) => player.user_id === me)}
       allReady={false}
       actionLoading={false}
       error={undefined}
@@ -128,7 +151,20 @@ export default function RoomPreviewScreen() {
       onCloseRoom={() => {}}
       onLeave={() => {}}
       onRequestLeave={() => false}
-      onKick={() => {}}
+      onKick={(userId: string) =>
+        setPlayers((current) =>
+          current.filter((player) => player.user_id !== userId),
+        )
+      }
+      onTransferHost={(userId: string) => {
+        setHostId(userId);
+        setPlayers((current) =>
+          current.map((player) => ({
+            ...player,
+            is_host: player.user_id === userId,
+          })),
+        );
+      }}
       onRefresh={() => {}}
       onCopyLink={() => {}}
       onBackHome={() => {}}

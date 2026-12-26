@@ -1,12 +1,12 @@
 import { gameNameKey } from "@/lib/gameName";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useRef, useState, type ComponentRef } from "react";
+import { Modal, Pressable, useWindowDimensions, View } from "react-native";
 
 import { BUS_CATEGORIES, builtInLabel } from "@/constants/busCategories";
 import type { BusLanguage } from "@/constants/letters";
 import { formatRoomCode } from "@/lib/roomCode";
 import { useLanguage } from "@/providers/LanguageProvider";
-import { radius, spacing } from "@/theme";
+import { elevation, radius, spacing } from "@/theme";
 import { useIsDesktop } from "@/theme/breakpoints";
 import { useTheme } from "@/theme/ThemeProvider";
 import { withYouTag } from "@/lib/youTag";
@@ -69,6 +69,8 @@ export type RoomViewProps = {
   // Asks before leaving the room; false means there was nothing to guard.
   onRequestLeave: (destination?: string, after?: () => void | Promise<void>) => boolean;
   onKick: (userId: string) => void;
+  // Host only: hands the room over, so the player picked runs it from then on.
+  onTransferHost: (userId: string) => void;
   onRefresh: () => void;
   onCopyLink: () => void;
   onBackHome: () => void;
@@ -111,6 +113,7 @@ export function RoomView({
   onLeave,
   onRequestLeave,
   onKick,
+  onTransferHost,
   onRefresh,
   onCopyLink,
   onBackHome,
@@ -167,6 +170,7 @@ export function RoomView({
         readyBusy={actionLoading}
         onToggleReady={onToggleReady}
         onKick={onKick}
+        onTransferHost={onTransferHost}
       />
     </View>
   );
@@ -411,6 +415,7 @@ function PlayersCard({
   readyBusy,
   onToggleReady,
   onKick,
+  onTransferHost,
 }: {
   room: Room;
   players: RoomPlayer[];
@@ -419,9 +424,12 @@ function PlayersCard({
   readyBusy: boolean;
   onToggleReady: () => void;
   onKick: (userId: string) => void;
+  onTransferHost: (userId: string) => void;
 }) {
   const { t } = useLanguage();
   const { colors } = useTheme();
+  // One row's menu at a time: the row that was open closes as another opens.
+  const [menu, setMenu] = useState<(MenuAnchor & { userId: string }) | null>(null);
 
   return (
     <Card style={{ gap: spacing.md, borderRadius: radius.xl }}>
@@ -451,17 +459,33 @@ function PlayersCard({
               key={player.id}
               player={player}
               isYou={isYou}
-              canKick={isHost && !isYou}
+              // The host's own row carries no menu: the design gives the ⋮ to
+              // the rows he can act on, and he cannot act on himself.
+              canManage={isHost && !isYou}
+              menuOpen={menu?.userId === player.user_id}
               // The player's own row carries the switch for his state, the host's
               // included: the design gives every row a state pill and no one else
               // can set it for him.
               onToggleReady={isYou ? onToggleReady : undefined}
               readyBusy={readyBusy}
-              onKick={() => onKick(player.user_id)}
+              onOpenMenu={(anchor) =>
+                setMenu({ ...anchor, userId: player.user_id })
+              }
+              onCloseMenu={() => setMenu(null)}
             />
           );
         })}
       </View>
+
+      {menu ? (
+        <PlayerRowMenu
+          anchor={menu}
+          userId={menu.userId}
+          onTransferHost={onTransferHost}
+          onKick={onKick}
+          onClose={() => setMenu(null)}
+        />
+      ) : null}
 
       {players.length === 1 ? (
         <AppText variant='labelMd' tone='muted'>
@@ -472,24 +496,44 @@ function PlayersCard({
   );
 }
 
+// Where the ⋮ sits on the page, read off the button when it is pressed, so its
+// menu hangs from the button rather than from a corner of the window.
+type MenuAnchor = { x: number; y: number; width: number; height: number };
+
 function PlayerRow({
   player,
   isYou,
-  canKick,
+  canManage,
   readyBusy,
+  menuOpen,
   onToggleReady,
-  onKick,
+  onOpenMenu,
+  onCloseMenu,
 }: {
   player: RoomPlayer;
   isYou: boolean;
-  canKick: boolean;
+  canManage: boolean;
   readyBusy: boolean;
+  menuOpen: boolean;
   onToggleReady?: () => void;
-  onKick: () => void;
+  onOpenMenu: (anchor: MenuAnchor) => void;
+  onCloseMenu: () => void;
 }) {
   const { t } = useLanguage();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const isHost = player.is_host;
+  const menuButton = useRef<ComponentRef<typeof View>>(null);
+
+  const toggleMenu = () => {
+    if (menuOpen) {
+      onCloseMenu();
+      return;
+    }
+
+    menuButton.current?.measureInWindow((x, y, width, height) =>
+      onOpenMenu({ x, y, width, height }),
+    );
+  };
 
   return (
     <View
@@ -555,28 +599,134 @@ function PlayerRow({
           disabled={readyBusy}
         />
 
-        {canKick ? (
+        {/* What the host can do to this player lives behind one ⋮, the way the
+            design draws it, instead of a button per action on the row. */}
+        {canManage ? (
           <Pressable
+            ref={menuButton}
             accessibilityRole='button'
-            accessibilityLabel={t("kick")}
-            onPress={onKick}
+            accessibilityLabel={t("playerOptions", { name: player.display_name })}
+            accessibilityState={{ expanded: menuOpen }}
+            onPress={toggleMenu}
             style={({ pressed }) => ({
               width: 32,
               height: 32,
               borderRadius: radius.md,
               borderWidth: 1,
               borderColor: colors.outlineVariant,
-              backgroundColor: colors.containerLowest,
+              backgroundColor: pressed ? colors.container : colors.containerLowest,
               alignItems: "center",
               justifyContent: "center",
-              opacity: pressed ? 0.7 : 1,
+              ...elevation.raised(isDark),
             })}
           >
-            <Icon name='person-remove' size={17} tone='muted' />
+            <Icon name='more-vert' size={18} tone='muted' />
           </Pressable>
         ) : null}
       </View>
     </View>
+  );
+}
+
+// The row's ⋮ menu: a 160 card under the button with the two things the host can
+// do to a player. It floats over the rows below it, and a tap anywhere else
+// closes it.
+function PlayerRowMenu({
+  anchor,
+  userId,
+  onTransferHost,
+  onKick,
+  onClose,
+}: {
+  anchor: MenuAnchor;
+  userId: string;
+  onTransferHost: (userId: string) => void;
+  onKick: (userId: string) => void;
+  onClose: () => void;
+}) {
+  const { t, language } = useLanguage();
+  const { colors, isDark } = useTheme();
+  const { width: windowWidth } = useWindowDimensions();
+
+  const MENU_WIDTH = 160;
+  const EDGE = spacing.sm;
+  // The design hangs the menu off the button's left edge, which is the side it
+  // opens towards in Arabic. In English that button sits at the other end of the
+  // row, so the menu lines its other edge up with it instead of running off the
+  // window; either way it stays on the screen.
+  const wanted =
+    language === "ar" ? anchor.x : anchor.x + anchor.width - MENU_WIDTH;
+  const left = Math.max(EDGE, Math.min(wanted, windowWidth - MENU_WIDTH - EDGE));
+  const top = anchor.y + anchor.height + 6;
+
+  const item = {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: spacing.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: radius.sm,
+  };
+
+  return (
+    <Modal transparent visible animationType='none' onRequestClose={onClose}>
+      <Pressable
+        style={{ flex: 1 }}
+        accessibilityLabel={t("dismiss")}
+        onPress={onClose}
+      >
+        <View
+          style={{
+            position: "absolute",
+            top,
+            left,
+            width: MENU_WIDTH,
+            direction: language === "ar" ? "rtl" : "ltr",
+            padding: 4,
+            gap: 2,
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: colors.outlineVariant,
+            backgroundColor: colors.containerLowest,
+            ...elevation.lifted(isDark),
+          }}
+        >
+          <Pressable
+            accessibilityRole='button'
+            onPress={() => {
+              onClose();
+              onTransferHost(userId);
+            }}
+            style={({ pressed }) => ({
+              ...item,
+              backgroundColor: pressed ? colors.container : "transparent",
+            })}
+          >
+            <Icon name='workspace-premium' size={18} tone='primary' />
+            <AppText variant='labelMd' numberOfLines={1} style={{ flexShrink: 1 }}>
+              {t("setAsHost")}
+            </AppText>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole='button'
+            onPress={() => {
+              onClose();
+              onKick(userId);
+            }}
+            style={({ pressed }) => ({
+              ...item,
+              backgroundColor: pressed ? colors.errorContainer : "transparent",
+            })}
+          >
+            <Icon name='person-remove' size={18} tone='error' />
+            <AppText variant='labelMd' tone='error' numberOfLines={1} style={{ flexShrink: 1 }}>
+              {t("removePlayer")}
+            </AppText>
+          </Pressable>
+        </View>
+      </Pressable>
+    </Modal>
   );
 }
 

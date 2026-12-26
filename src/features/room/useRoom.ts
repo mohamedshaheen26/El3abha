@@ -19,6 +19,7 @@ import {
   setRoomReady,
   startRoom,
   subscribeToRoom,
+  transferRoomHost,
 } from "@/services/rooms";
 import type { Room, RoomPlayer } from "@/types/room";
 import { showToast } from "@/ui/Toast";
@@ -400,6 +401,10 @@ export function useRoom() {
   const handleKickPlayer = async (targetUserId: string) => {
     if (!room?.id || !isHost || targetUserId === user?.id) return;
 
+    const name =
+      players.find((player) => player.user_id === targetUserId)?.display_name ??
+      "";
+
     try {
       setActionLoading(true);
       setError("");
@@ -407,8 +412,51 @@ export function useRoom() {
       await kickRoomPlayer(room.id, targetUserId);
 
       await loadRoom();
+
+      // The roster says he left, which is true but not why. The host is the one
+      // who took him out, so he is told that in the same line the leave message
+      // would have used instead of on top of it.
+      showToast(t("playerRemoved", { name }), {
+        icon: "person-remove",
+        key: "room-leave",
+      });
     } catch (err) {
       setError(errorText(err) || "حدث خطأ أثناء طرد اللاعب");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // The host hands the room over to another player. The room row carries the
+  // host, so reading it back is what takes the badge, the settings and the start
+  // button off his screen and puts them on the new host's.
+  const handleTransferHost = async (targetUserId: string) => {
+    if (!room?.id || !isHost || targetUserId === user?.id) return;
+
+    const name =
+      players.find((player) => player.user_id === targetUserId)?.display_name ??
+      "";
+
+    try {
+      setActionLoading(true);
+      setError("");
+
+      await transferRoomHost(room.id, targetUserId);
+
+      await loadRoom();
+
+      showToast(t("hostTransferred", { name }), { icon: "workspace-premium" });
+    } catch (err) {
+      const message = errorText(err);
+
+      // Before supabase/transfer_room_host.sql is run the function is not in the
+      // database at all, and PostgREST says it cannot find it. That is a setup
+      // step rather than a room failure, so it is said as one.
+      setError(
+        /could not find the function/i.test(message)
+          ? t("hostTransferUnavailable")
+          : message || "حدث خطأ أثناء نقل المضيف",
+      );
     } finally {
       setActionLoading(false);
     }
@@ -433,5 +481,6 @@ export function useRoom() {
     handleLeaveRoom,
     leaveRoomSilently,
     handleKickPlayer,
+    handleTransferHost,
   };
 }
