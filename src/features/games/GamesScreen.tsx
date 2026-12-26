@@ -12,12 +12,15 @@ import { AppText } from "@/ui/AppText";
 import { Icon } from "@/ui/Icon";
 import { Screen } from "@/ui/Screen";
 
+// React Native Web hands a Pressable the pointer's state on top of the pressed
+// one; the app's own types only know the pressed one.
 type WebPressState = { pressed: boolean; hovered?: boolean; focused?: boolean };
 
 // The catalogue: the games that are playable, each a wide card with what it is
 // and how long a round runs, and the ones still coming, quieter and without a
 // button. Nothing on this page creates a room: that lives in the bar and on the
-// home page, and a card here only opens its game.
+// home page, and a card here only shows its game. The play button is the single
+// way into a game, so the card around it is not a second target.
 export function GamesScreen() {
   const { t } = useLanguage();
   const { colors } = useTheme();
@@ -109,8 +112,8 @@ export function GamesScreen() {
 }
 
 // One playable game: art on one side, what it is on the other, and the play
-// action at the end. The whole card is the action, so the pill is its look and
-// not a second target.
+// action at the end. Only the play button opens the game; the card itself is
+// inert, so a tap on the art or the text does nothing.
 function LibraryCard({
   art,
   aspect,
@@ -130,29 +133,21 @@ function LibraryCard({
   isDesktop: boolean;
   onPlay: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { colors, isDark } = useTheme();
 
   return (
-    <Pressable
-      accessibilityRole='button'
-      accessibilityLabel={`${t("playNow")} ${title}`}
-      onPress={onPlay}
-      style={(state) => {
-        const web = state as WebPressState;
-        const hovered = Platform.OS === "web" && web.hovered;
-        const focused = Platform.OS === "web" && web.focused;
-        return {
-          flexDirection: isDesktop ? "row" : "column",
-          alignItems: isDesktop ? "center" : "stretch",
-          gap: spacing.md,
-          padding: spacing.md,
-          borderRadius: radius.lg,
-          borderWidth: 1,
-          borderColor: focused || hovered ? colors.primary : colors.outlineVariant,
-          backgroundColor: colors.containerLowest,
-          ...elevation.raised(isDark),
-        };
+    <View
+      style={{
+        flexDirection: isDesktop ? "row" : "column",
+        alignItems: isDesktop ? "center" : "stretch",
+        gap: spacing.md,
+        padding: spacing.md,
+        borderRadius: radius.lg,
+        borderWidth: 1,
+        borderColor: colors.outlineVariant,
+        backgroundColor: colors.containerLowest,
+        ...elevation.raised(isDark),
       }}
     >
       {/* The box owns the width and clips the cover, so the picture can never
@@ -207,26 +202,45 @@ function LibraryCard({
         </View>
       </View>
 
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 6,
-          alignSelf: isDesktop ? "center" : "stretch",
-          height: 48,
-          minWidth: isDesktop ? 128 : undefined,
-          paddingHorizontal: spacing.lg,
-          borderRadius: radius.md,
-          backgroundColor: colors.primary,
+      {/* The only action on the card. The hover and press feedback lives here
+          rather than on the card, so the pointer only invites a press where a
+          press does something. */}
+      <Pressable
+        accessibilityRole='button'
+        accessibilityLabel={`${t("playNow")} ${title}`}
+        onPress={onPlay}
+        style={(state) => {
+          const web = state as WebPressState;
+          const hovered = Platform.OS === "web" && web.hovered;
+          return {
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 6,
+            alignSelf: isDesktop ? "center" : "stretch",
+            height: 48,
+            minWidth: isDesktop ? 128 : undefined,
+            paddingHorizontal: spacing.lg,
+            borderRadius: radius.md,
+            backgroundColor: state.pressed
+              ? colors.primaryPressed
+              : hovered
+                ? colors.primaryHover
+                : colors.primary,
+            // Pressed sits down, hovered lifts: the same 1px the card's shadow
+            // reads as, so the button never jumps.
+            transform: [{ translateY: state.pressed ? 1 : hovered ? -1 : 0 }],
+            ...(hovered ? elevation.lifted(isDark) : null),
+            ...(Platform.OS === "web" ? { cursor: "pointer" as const } : null),
+          };
         }}
       >
         <AppText variant='labelLg' tone='onPrimary'>
           {t("playNow")}
         </AppText>
-        <Icon name='play-arrow' size={20} tone='onPrimary' />
-      </View>
-    </Pressable>
+        <Icon name='play-arrow' size={20} tone='onPrimary' mirror={language === "ar"} />
+      </Pressable>
+    </View>
   );
 }
 
