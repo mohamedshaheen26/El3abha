@@ -299,6 +299,7 @@ const translations = {
 
     // Leaving a room
     leaveRoomTitle: "تخرج من الغرفة؟",
+    leaveRoom: "خروج من الغرفة",
     leaveRoomBody: "لو خرجت هتتشال من الغرفة، وباقي اللاعبين هيشوفوا إنك مشيت.",
     roomResumeTitle: "أنت لسه في غرفة {game}",
     roomResumeTitlePlain: "أنت لسه في غرفة",
@@ -725,6 +726,7 @@ const translations = {
     waitingReady: "Waiting for the other players to get ready",
 
     leaveRoomTitle: "Leave the room?",
+    leaveRoom: "Leave room",
     leaveRoomBody: "If you leave, you are out of the room and the others will see you gone.",
     roomResumeTitle: "You're still in a {game} room",
     roomResumeTitlePlain: "You're still in a room",
