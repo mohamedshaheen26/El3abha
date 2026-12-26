@@ -1,73 +1,35 @@
 import { Modal, View } from "react-native";
 
 import type { UpdateState } from "@/lib/useAppUpdate";
-import { useLanguage, type TranslationKey } from "@/providers/LanguageProvider";
+import { useLanguage } from "@/providers/LanguageProvider";
 import { elevation, radius, spacing } from "@/theme";
 import { useTheme } from "@/theme/ThemeProvider";
 import { AppText } from "@/ui/AppText";
 import { Button } from "@/ui/Button";
 import { Icon } from "@/ui/Icon";
 
-// One thing to do, one way out. The file is already on the phone by the time the
-// button is live, so the tap opens the system's install screen and nothing else.
+// One thing to do, one way out. The button opens the download page in the
+// browser, so the card says where the player is going and nothing else.
 export function UpdateDialog({
   state,
-  onUpdate,
-  onAllow,
-  onRetry,
-  onDismiss,
+  onDownload,
   onLater,
 }: {
   state: UpdateState;
-  onUpdate: () => void;
-  onAllow: () => void;
-  onRetry: () => void;
-  onDismiss: () => void;
+  onDownload: () => void;
   onLater: () => void;
 }) {
   const { colors, isDark } = useTheme();
   const { t } = useLanguage();
 
-  const phase = state.phase;
-
-  const body: TranslationKey =
-    phase === "downloading"
-      ? "updateDownloading"
-      : phase === "blocked"
-        ? "updateBlocked"
-        : phase === "failed"
-          ? "updateFailed"
-          : phase === "done"
-            ? "updateDoneBody"
-            : "updateReady";
-
-  // What the one button does, in the order the flow can reach it.
-  const action: TranslationKey =
-    phase === "downloading"
-      ? "updateDownloadingAction"
-      : phase === "blocked"
-        ? "updateAllow"
-        : phase === "failed"
-          ? "updateRetry"
-          : phase === "done"
-            ? "updateDoneAction"
-            : "updateAction";
-
-  const press =
-    phase === "blocked"
-      ? onAllow
-      : phase === "failed"
-        ? onRetry
-        : phase === "done"
-          ? onDismiss
-          : onUpdate;
+  const body = state.phase === "blocked" ? t("updateFailed") : t("updateReady");
 
   return (
     <Modal
       transparent
-      visible={phase !== "hidden"}
+      visible={state.phase !== "hidden"}
       animationType='fade'
-      onRequestClose={phase === "done" ? onDismiss : onLater}
+      onRequestClose={onLater}
     >
       <View
         style={{
@@ -102,54 +64,20 @@ export function UpdateDialog({
               alignSelf: "center",
             }}
           >
-            <Icon
-              name={phase === "done" ? "check" : "system-update"}
-              size={22}
-              tone='onPrimary'
-            />
+            <Icon name='system-update' size={22} tone='onPrimary' />
           </View>
 
           <AppText variant='titleLg' align='center'>
-            {t(phase === "done" ? "updateDoneTitle" : "updateTitle")}
+            {t("updateTitle")}
           </AppText>
 
           <AppText variant='bodyMd' tone='muted' align='center'>
-            {t(body)}
+            {body}
           </AppText>
 
-          {phase === "downloading" ? (
-            <View
-              style={{
-                height: 6,
-                borderRadius: 3,
-                overflow: "hidden",
-                backgroundColor: colors.containerHigh,
-                marginTop: spacing.xs,
-              }}
-            >
-              <View
-                style={{
-                  height: "100%",
-                  width: `${Math.round((state.phase === "downloading" ? state.progress : 0) * 100)}%`,
-                  backgroundColor: colors.primary,
-                }}
-              />
-            </View>
-          ) : null}
-
           <View style={{ gap: spacing.sm, marginTop: spacing.xs }}>
-            <Button
-              label={t(action)}
-              icon={
-                phase === "downloading" ? undefined : phase === "done" ? "check" : "system-update"
-              }
-              loading={phase === "downloading"}
-              disabled={phase === "downloading"}
-              onPress={press}
-            />
-            {phase === "done" ? null : (
-              <Button label={t("updateLater")} variant='secondary' onPress={onLater} />
-            )}
+            <Button label={t("updateAction")} icon='download' onPress={onDownload} />
+            <Button label={t("updateLater")} variant='secondary' onPress={onLater} />
           </View>
         </View>
       </View>
