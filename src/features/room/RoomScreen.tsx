@@ -463,7 +463,6 @@ export function RoomScreen() {
         allReady={false}
         actionLoading={false}
         error={loading ? t("loadingRoom") : error || t("roomMissing")}
-        kicked={kicked}
         endMode={endMode}
         durationSeconds={durationSeconds}
         roundsPerMatch={roundsPerMatch}
@@ -511,7 +510,6 @@ export function RoomScreen() {
       allReady={allReady}
       actionLoading={actionLoading}
       error={[error, settingsError].filter(Boolean).join(" • ")}
-      kicked={kicked}
       endMode={endMode}
       durationSeconds={durationSeconds}
       roundsPerMatch={roundsPerMatch}

@@ -36,7 +36,6 @@ export type RoomViewProps = {
   allReady: boolean;
   actionLoading: boolean;
   error?: string;
-  kicked: boolean;
   endMode: RoundEndMode;
   durationSeconds: number;
   roundsPerMatch: number;
@@ -84,7 +83,6 @@ export function RoomView({
   allReady,
   actionLoading,
   error,
-  kicked,
   endMode,
   durationSeconds,
   roundsPerMatch,
@@ -300,13 +298,6 @@ export function RoomView({
             gap: spacing.lg,
           }}
         >
-          {kicked ? (
-            <Card style={{ gap: spacing.sm }}>
-              <AppText variant='titleMd'>{error || t("kickedFromRoom")}</AppText>
-              <Button label={t("back")} variant='secondary' onPress={onBackHome} />
-            </Card>
-          ) : null}
-
           {isDesktop ? (
             <View style={{ flexDirection: "row", gap: spacing.xl, alignItems: "flex-start" }}>
               <View style={{ flex: 2, minWidth: 0 }}>{setup}</View>
